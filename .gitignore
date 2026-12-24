@@ -1,0 +1,16 @@
+# Competition data, downloads, built databases and run outputs stay out of Git.
+data/
+
+# Review bundles built from experiment outputs.
+review_*.json.gz
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter and editors
+.ipynb_checkpoints/
+.DS_Store

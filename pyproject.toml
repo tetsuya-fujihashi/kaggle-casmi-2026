@@ -1,0 +1,46 @@
+[project]
+name = "kaggle-casmi-2026"
+version = "1.0.0"
+description = "Solution for the Kaggle competition Enveda CASMI 2026: molecule identification from mass spectra"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Tetsuya Fujihashi" }]
+dependencies = [
+    "numpy>=2.0",
+    "polars==1.44.2",
+    "pyarrow==25.0.1",
+    "rdkit==2026.3.3",
+]
+
+# The Kaggle notebooks install their own pinned packages (see their second cell).
+# This group is what their code needs when the tests run it.
+[dependency-groups]
+dev = [
+    "einops==0.8.2",
+    "h5py>=3.11",
+    "lightning-utilities==0.15.3",
+    "ms-entropy==1.5.3",
+    "numba>=0.68.0",
+    "pandas>=2.0",
+    "pytest>=9.1.1",
+    "pytorch-lightning==2.6.6",
+    "pyyaml>=6.0",
+    "ruff>=0.16.10",
+    "scipy>=1.14",
+    "torch>=2.7",
+    "torchmetrics==1.9.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+# The notebooks stay exactly as they were run and submitted.
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]

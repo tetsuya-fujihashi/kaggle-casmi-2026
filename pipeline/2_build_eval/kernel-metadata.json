@@ -1,0 +1,14 @@
+{
+  "id": "<kaggle-username>/casmi-eval-v1",
+  "title": "casmi-eval-v1",
+  "code_file": "casmi_eval.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": ["enveda-CASMI26-molecule-id-mass-spectra"],
+  "kernel_sources": [],
+  "model_sources": []
+}

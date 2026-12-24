@@ -1,0 +1,1148 @@
+{
+ "format": "casmi-review-v1",
+ "run_id": "demo",
+ "base_run": "demo_base",
+ "subset": "demo",
+ "created_at": "2026-12-24T00:00:00+00:00",
+ "molecules": [
+  {
+   "id": "A:IQPNAANSBPBGFQ",
+   "key": "IQPNAANSBPBGFQ",
+   "molecule_id": "demo-02",
+   "panel": "A",
+   "truth": {
+    "smiles": "O=c1cc(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12",
+    "formula": "C15H10O6"
+   },
+   "facts": {
+    "mass": 286.047738,
+    "adducts": [
+     "[M+H]+",
+     "[M-H]-"
+    ],
+    "n_spectra": 2,
+    "np_score": 2.1,
+    "truth_refs": 3,
+    "mode": "both",
+    "nn_public": 0.77,
+    "scaffold_in_train": true
+   },
+   "spectra": [
+    {
+     "precursor": 287.055,
+     "adduct": "[M+H]+",
+     "polarity": "positive",
+     "peaks": [
+      [
+       231.0652,
+       0.18
+      ],
+      [
+       241.0495,
+       0.21
+      ],
+      [
+       243.0652,
+       0.36
+      ],
+      [
+       245.0444,
+       0.55
+      ],
+      [
+       259.0601,
+       0.27
+      ],
+      [
+       269.0444,
+       1.0
+      ],
+      [
+       287.055,
+       0.42
+      ]
+     ]
+    },
+    {
+     "precursor": 285.0405,
+     "adduct": "[M-H]-",
+     "polarity": "negative",
+     "peaks": [
+      [
+       229.0506,
+       1.0
+      ],
+      [
+       239.035,
+       0.42
+      ],
+      [
+       241.0506,
+       0.18
+      ],
+      [
+       243.0299,
+       0.21
+      ],
+      [
+       257.0455,
+       0.36
+      ],
+      [
+       267.0299,
+       0.55
+      ],
+      [
+       285.0405,
+       0.27
+      ]
+     ]
+    }
+   ],
+   "results": {
+    "S1": {
+     "rank": 1,
+     "base_rank": 1,
+     "has_base": true,
+     "formula_rank": 1,
+     "in_db": true,
+     "in_window": true,
+     "pool": 268,
+     "n_same_formula": 44,
+     "top1_tanimoto": 1.0,
+     "best_tanimoto": 1.0,
+     "loss": {
+      "absent": 0.0,
+      "window": 0.0,
+      "top25": 0.0,
+      "formula": 0.0,
+      "isomer": 0.0
+     },
+     "top": [
+      {
+       "key": "IQPNAANSBPBGFQ",
+       "smiles": "O=c1cc(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12",
+       "truth": true,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 1.0
+      },
+      {
+       "key": "IYRMWMYZSQPJKC",
+       "smiles": "O=c1c(O)c(-c2ccc(O)cc2)oc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 0.4773
+      },
+      {
+       "key": "XHEFDIBZLJXQHF",
+       "smiles": "O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)ccc12",
+       "truth": false,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 0.4255
+      },
+      {
+       "key": "JVXZRQGOGOXCEC",
+       "smiles": "O=c1cc(-c2ccc(O)cc2)oc2cc(O)c(O)c(O)c12",
+       "truth": false,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 0.5476
+      }
+     ],
+     "base_top": [
+      {
+       "key": "IQPNAANSBPBGFQ",
+       "smiles": "O=c1cc(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12",
+       "truth": true,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 1.0
+      },
+      {
+       "key": "IYRMWMYZSQPJKC",
+       "smiles": "O=c1c(O)c(-c2ccc(O)cc2)oc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 0.4773
+      },
+      {
+       "key": "XHEFDIBZLJXQHF",
+       "smiles": "O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)ccc12",
+       "truth": false,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 0.4255
+      },
+      {
+       "key": "JVXZRQGOGOXCEC",
+       "smiles": "O=c1cc(-c2ccc(O)cc2)oc2cc(O)c(O)c(O)c12",
+       "truth": false,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 0.5476
+      }
+     ]
+    },
+    "S2": {
+     "rank": 2,
+     "base_rank": 1,
+     "has_base": true,
+     "formula_rank": 1,
+     "in_db": true,
+     "in_window": true,
+     "pool": 268,
+     "n_same_formula": 44,
+     "top1_tanimoto": 0.4772727272727273,
+     "best_tanimoto": 1.0,
+     "loss": {
+      "absent": 0.0,
+      "window": 0.0,
+      "top25": 0.0,
+      "formula": 0.0,
+      "isomer": 0.5
+     },
+     "top": [
+      {
+       "key": "IYRMWMYZSQPJKC",
+       "smiles": "O=c1c(O)c(-c2ccc(O)cc2)oc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 0.4773
+      },
+      {
+       "key": "IQPNAANSBPBGFQ",
+       "smiles": "O=c1cc(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12",
+       "truth": true,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 1.0
+      },
+      {
+       "key": "XHEFDIBZLJXQHF",
+       "smiles": "O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)ccc12",
+       "truth": false,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 0.4255
+      },
+      {
+       "key": "JVXZRQGOGOXCEC",
+       "smiles": "O=c1cc(-c2ccc(O)cc2)oc2cc(O)c(O)c(O)c12",
+       "truth": false,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 0.5476
+      }
+     ],
+     "base_top": [
+      {
+       "key": "IQPNAANSBPBGFQ",
+       "smiles": "O=c1cc(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12",
+       "truth": true,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 1.0
+      },
+      {
+       "key": "IYRMWMYZSQPJKC",
+       "smiles": "O=c1c(O)c(-c2ccc(O)cc2)oc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 0.4773
+      },
+      {
+       "key": "XHEFDIBZLJXQHF",
+       "smiles": "O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)ccc12",
+       "truth": false,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 0.4255
+      },
+      {
+       "key": "JVXZRQGOGOXCEC",
+       "smiles": "O=c1cc(-c2ccc(O)cc2)oc2cc(O)c(O)c(O)c12",
+       "truth": false,
+       "formula": "C15H10O6",
+       "same_formula": true,
+       "tanimoto": 0.5476
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "A:REFJWTPEDVJJIY",
+   "key": "REFJWTPEDVJJIY",
+   "molecule_id": "demo-01",
+   "panel": "A",
+   "truth": {
+    "smiles": "O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12",
+    "formula": "C15H10O7"
+   },
+   "facts": {
+    "mass": 302.042653,
+    "adducts": [
+     "[M+H]+",
+     "[M-H]-"
+    ],
+    "n_spectra": 2,
+    "np_score": 1.9,
+    "truth_refs": 5,
+    "mode": "both",
+    "nn_public": 0.82,
+    "scaffold_in_train": true
+   },
+   "spectra": [
+    {
+     "precursor": 303.0499,
+     "adduct": "[M+H]+",
+     "polarity": "positive",
+     "peaks": [
+      [
+       247.0601,
+       0.21
+      ],
+      [
+       257.0444,
+       0.36
+      ],
+      [
+       259.0601,
+       0.55
+      ],
+      [
+       261.0394,
+       0.27
+      ],
+      [
+       275.055,
+       1.0
+      ],
+      [
+       285.0394,
+       0.42
+      ],
+      [
+       303.0499,
+       0.18
+      ]
+     ]
+    },
+    {
+     "precursor": 301.0354,
+     "adduct": "[M-H]-",
+     "polarity": "negative",
+     "peaks": [
+      [
+       245.0455,
+       0.42
+      ],
+      [
+       255.0299,
+       0.18
+      ],
+      [
+       257.0455,
+       0.21
+      ],
+      [
+       259.0248,
+       0.36
+      ],
+      [
+       273.0405,
+       0.55
+      ],
+      [
+       283.0248,
+       0.27
+      ],
+      [
+       301.0354,
+       1.0
+      ]
+     ]
+    }
+   ],
+   "results": {
+    "S1": {
+     "rank": 1,
+     "base_rank": 2,
+     "has_base": true,
+     "formula_rank": 1,
+     "in_db": true,
+     "in_window": true,
+     "pool": 214,
+     "n_same_formula": 35,
+     "top1_tanimoto": 1.0,
+     "best_tanimoto": 1.0,
+     "loss": {
+      "absent": 0.0,
+      "window": 0.0,
+      "top25": 0.0,
+      "formula": 0.0,
+      "isomer": 0.0
+     },
+     "top": [
+      {
+       "key": "REFJWTPEDVJJIY",
+       "smiles": "O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12",
+       "truth": true,
+       "formula": "C15H10O7",
+       "same_formula": true,
+       "tanimoto": 1.0
+      },
+      {
+       "key": "YXOLAZRVSSWPPT",
+       "smiles": "O=c1c(O)c(-c2ccc(O)cc2O)oc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O7",
+       "same_formula": true,
+       "tanimoto": 0.6667
+      },
+      {
+       "key": "SOEDEYVDCDYMMH",
+       "smiles": "O=c1c(O)c(-c2cc(O)c(O)c(O)c2)oc2cc(O)ccc12",
+       "truth": false,
+       "formula": "C15H10O7",
+       "same_formula": true,
+       "tanimoto": 0.5
+      }
+     ],
+     "base_top": [
+      {
+       "key": "YXOLAZRVSSWPPT",
+       "smiles": "O=c1c(O)c(-c2ccc(O)cc2O)oc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O7",
+       "same_formula": true,
+       "tanimoto": 0.6667
+      },
+      {
+       "key": "REFJWTPEDVJJIY",
+       "smiles": "O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12",
+       "truth": true,
+       "formula": "C15H10O7",
+       "same_formula": true,
+       "tanimoto": 1.0
+      },
+      {
+       "key": "SOEDEYVDCDYMMH",
+       "smiles": "O=c1c(O)c(-c2cc(O)c(O)c(O)c2)oc2cc(O)ccc12",
+       "truth": false,
+       "formula": "C15H10O7",
+       "same_formula": true,
+       "tanimoto": 0.5
+      }
+     ]
+    },
+    "S2": {
+     "rank": 2,
+     "base_rank": 2,
+     "has_base": true,
+     "formula_rank": 1,
+     "in_db": true,
+     "in_window": true,
+     "pool": 214,
+     "n_same_formula": 35,
+     "top1_tanimoto": 0.6666666666666666,
+     "best_tanimoto": 1.0,
+     "loss": {
+      "absent": 0.0,
+      "window": 0.0,
+      "top25": 0.0,
+      "formula": 0.0,
+      "isomer": 0.5
+     },
+     "top": [
+      {
+       "key": "YXOLAZRVSSWPPT",
+       "smiles": "O=c1c(O)c(-c2ccc(O)cc2O)oc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O7",
+       "same_formula": true,
+       "tanimoto": 0.6667
+      },
+      {
+       "key": "REFJWTPEDVJJIY",
+       "smiles": "O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12",
+       "truth": true,
+       "formula": "C15H10O7",
+       "same_formula": true,
+       "tanimoto": 1.0
+      },
+      {
+       "key": "SOEDEYVDCDYMMH",
+       "smiles": "O=c1c(O)c(-c2cc(O)c(O)c(O)c2)oc2cc(O)ccc12",
+       "truth": false,
+       "formula": "C15H10O7",
+       "same_formula": true,
+       "tanimoto": 0.5
+      }
+     ],
+     "base_top": [
+      {
+       "key": "YXOLAZRVSSWPPT",
+       "smiles": "O=c1c(O)c(-c2ccc(O)cc2O)oc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O7",
+       "same_formula": true,
+       "tanimoto": 0.6667
+      },
+      {
+       "key": "REFJWTPEDVJJIY",
+       "smiles": "O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12",
+       "truth": true,
+       "formula": "C15H10O7",
+       "same_formula": true,
+       "tanimoto": 1.0
+      },
+      {
+       "key": "SOEDEYVDCDYMMH",
+       "smiles": "O=c1c(O)c(-c2cc(O)c(O)c(O)c2)oc2cc(O)ccc12",
+       "truth": false,
+       "formula": "C15H10O7",
+       "same_formula": true,
+       "tanimoto": 0.5
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "B:QURCVMIEKCOAJU",
+   "key": "QURCVMIEKCOAJU",
+   "molecule_id": "demo-03",
+   "panel": "B",
+   "truth": {
+    "smiles": "COc1ccc(/C=C/C(=O)O)cc1O",
+    "formula": "C10H10O4"
+   },
+   "facts": {
+    "mass": 194.057909,
+    "adducts": [
+     "[M+H]+"
+    ],
+    "n_spectra": 1,
+    "np_score": 1.2,
+    "truth_refs": 0,
+    "mode": "positive",
+    "nn_public": 0.68,
+    "scaffold_in_train": true
+   },
+   "spectra": [
+    {
+     "precursor": 195.0652,
+     "adduct": "[M+H]+",
+     "polarity": "positive",
+     "peaks": [
+      [
+       139.0754,
+       0.42
+      ],
+      [
+       149.0597,
+       0.18
+      ],
+      [
+       151.0754,
+       0.21
+      ],
+      [
+       153.0546,
+       0.36
+      ],
+      [
+       167.0703,
+       0.55
+      ],
+      [
+       177.0546,
+       0.27
+      ],
+      [
+       195.0652,
+       1.0
+      ]
+     ]
+    }
+   ],
+   "results": {
+    "S2": {
+     "rank": 2,
+     "base_rank": 3,
+     "has_base": true,
+     "formula_rank": 1,
+     "in_db": true,
+     "in_window": true,
+     "pool": 331,
+     "n_same_formula": 55,
+     "top1_tanimoto": 0.7714285714285715,
+     "best_tanimoto": 1.0,
+     "loss": {
+      "absent": 0.0,
+      "window": 0.0,
+      "top25": 0.0,
+      "formula": 0.0,
+      "isomer": 0.5
+     },
+     "top": [
+      {
+       "key": "KSEBMYQBYZTDHS",
+       "smiles": "COc1cc(/C=C/C(=O)O)ccc1O",
+       "truth": false,
+       "formula": "C10H10O4",
+       "same_formula": true,
+       "tanimoto": 0.7714
+      },
+      {
+       "key": "QURCVMIEKCOAJU",
+       "smiles": "COc1ccc(/C=C/C(=O)O)cc1O",
+       "truth": true,
+       "formula": "C10H10O4",
+       "same_formula": true,
+       "tanimoto": 1.0
+      },
+      {
+       "key": "OCNYGKNIVPVPPX",
+       "smiles": "COC(=O)/C=C/c1ccc(O)c(O)c1",
+       "truth": false,
+       "formula": "C10H10O4",
+       "same_formula": true,
+       "tanimoto": 0.5385
+      }
+     ],
+     "base_top": [
+      {
+       "key": "KSEBMYQBYZTDHS",
+       "smiles": "COc1cc(/C=C/C(=O)O)ccc1O",
+       "truth": false,
+       "formula": "C10H10O4",
+       "same_formula": true,
+       "tanimoto": 0.7714
+      },
+      {
+       "key": "OCNYGKNIVPVPPX",
+       "smiles": "COC(=O)/C=C/c1ccc(O)c(O)c1",
+       "truth": false,
+       "formula": "C10H10O4",
+       "same_formula": true,
+       "tanimoto": 0.5385
+      },
+      {
+       "key": "QURCVMIEKCOAJU",
+       "smiles": "COc1ccc(/C=C/C(=O)O)cc1O",
+       "truth": true,
+       "formula": "C10H10O4",
+       "same_formula": true,
+       "tanimoto": 1.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "B:RODXRVNMMDRFIK",
+   "key": "RODXRVNMMDRFIK",
+   "molecule_id": "demo-04",
+   "panel": "B",
+   "truth": {
+    "smiles": "COc1cc2ccc(=O)oc2cc1O",
+    "formula": "C10H8O4"
+   },
+   "facts": {
+    "mass": 192.042259,
+    "adducts": [
+     "[M+H]+"
+    ],
+    "n_spectra": 1,
+    "np_score": 1.6,
+    "truth_refs": 0,
+    "mode": "positive",
+    "nn_public": 0.71,
+    "scaffold_in_train": true
+   },
+   "spectra": [
+    {
+     "precursor": 193.0495,
+     "adduct": "[M+H]+",
+     "polarity": "positive",
+     "peaks": [
+      [
+       137.0597,
+       1.0
+      ],
+      [
+       147.0441,
+       0.42
+      ],
+      [
+       149.0597,
+       0.18
+      ],
+      [
+       151.039,
+       0.21
+      ],
+      [
+       165.0546,
+       0.36
+      ],
+      [
+       175.039,
+       0.55
+      ],
+      [
+       193.0495,
+       0.27
+      ]
+     ]
+    }
+   ],
+   "results": {
+    "S2": {
+     "rank": 1,
+     "base_rank": 1,
+     "has_base": true,
+     "formula_rank": 1,
+     "in_db": true,
+     "in_window": true,
+     "pool": 187,
+     "n_same_formula": 31,
+     "top1_tanimoto": 1.0,
+     "best_tanimoto": 1.0,
+     "loss": {
+      "absent": 0.0,
+      "window": 0.0,
+      "top25": 0.0,
+      "formula": 0.0,
+      "isomer": 0.0
+     },
+     "top": [
+      {
+       "key": "RODXRVNMMDRFIK",
+       "smiles": "COc1cc2ccc(=O)oc2cc1O",
+       "truth": true,
+       "formula": "C10H8O4",
+       "same_formula": true,
+       "tanimoto": 1.0
+      },
+      {
+       "key": "SYTYLPHCLSSCOJ",
+       "smiles": "COc1cc2oc(=O)ccc2cc1O",
+       "truth": false,
+       "formula": "C10H8O4",
+       "same_formula": true,
+       "tanimoto": 0.875
+      },
+      {
+       "key": "KVOJTUXGYQVLAJ",
+       "smiles": "Cc1cc(=O)oc2cc(O)c(O)cc12",
+       "truth": false,
+       "formula": "C10H8O4",
+       "same_formula": true,
+       "tanimoto": 0.375
+      }
+     ],
+     "base_top": [
+      {
+       "key": "RODXRVNMMDRFIK",
+       "smiles": "COc1cc2ccc(=O)oc2cc1O",
+       "truth": true,
+       "formula": "C10H8O4",
+       "same_formula": true,
+       "tanimoto": 1.0
+      },
+      {
+       "key": "SYTYLPHCLSSCOJ",
+       "smiles": "COc1cc2oc(=O)ccc2cc1O",
+       "truth": false,
+       "formula": "C10H8O4",
+       "same_formula": true,
+       "tanimoto": 0.875
+      },
+      {
+       "key": "KVOJTUXGYQVLAJ",
+       "smiles": "Cc1cc(=O)oc2cc(O)c(O)cc12",
+       "truth": false,
+       "formula": "C10H8O4",
+       "same_formula": true,
+       "tanimoto": 0.375
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "T:KZNIFHPLKGYRTM",
+   "key": "KZNIFHPLKGYRTM",
+   "molecule_id": "demo-05",
+   "panel": "T",
+   "truth": {
+    "smiles": "O=c1cc(-c2ccc(O)cc2)oc2cc(O)cc(O)c12",
+    "formula": "C15H10O5"
+   },
+   "facts": {
+    "mass": 270.052823,
+    "adducts": [
+     "[M+H]+",
+     "[M-H]-"
+    ],
+    "n_spectra": 2,
+    "np_score": 1.8,
+    "truth_refs": 1,
+    "mode": "both",
+    "nn_public": 0.64,
+    "scaffold_in_train": true
+   },
+   "spectra": [
+    {
+     "precursor": 271.0601,
+     "adduct": "[M+H]+",
+     "polarity": "positive",
+     "peaks": [
+      [
+       215.0703,
+       0.27
+      ],
+      [
+       225.0546,
+       1.0
+      ],
+      [
+       227.0703,
+       0.42
+      ],
+      [
+       229.0495,
+       0.18
+      ],
+      [
+       243.0652,
+       0.21
+      ],
+      [
+       253.0495,
+       0.36
+      ],
+      [
+       271.0601,
+       0.55
+      ]
+     ]
+    },
+    {
+     "precursor": 269.0455,
+     "adduct": "[M-H]-",
+     "polarity": "negative",
+     "peaks": [
+      [
+       213.0557,
+       0.36
+      ],
+      [
+       223.0401,
+       0.55
+      ],
+      [
+       225.0557,
+       0.27
+      ],
+      [
+       227.035,
+       1.0
+      ],
+      [
+       241.0506,
+       0.42
+      ],
+      [
+       251.035,
+       0.18
+      ],
+      [
+       269.0455,
+       0.21
+      ]
+     ]
+    }
+   ],
+   "results": {
+    "S2": {
+     "rank": 3,
+     "base_rank": 5,
+     "has_base": true,
+     "formula_rank": 1,
+     "in_db": true,
+     "in_window": true,
+     "pool": 296,
+     "n_same_formula": 49,
+     "top1_tanimoto": 0.5,
+     "best_tanimoto": 1.0,
+     "loss": {
+      "absent": 0.0,
+      "window": 0.0,
+      "top25": 0.0,
+      "formula": 0.0,
+      "isomer": 0.6666666666666667
+     },
+     "top": [
+      {
+       "key": "TZBJGXHYKVUXJN",
+       "smiles": "O=c1c(-c2ccc(O)cc2)coc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.5
+      },
+      {
+       "key": "FXNFHKRTJBSTCS",
+       "smiles": "O=c1cc(-c2ccccc2)oc2cc(O)c(O)c(O)c12",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.5366
+      },
+      {
+       "key": "KZNIFHPLKGYRTM",
+       "smiles": "O=c1cc(-c2ccc(O)cc2)oc2cc(O)cc(O)c12",
+       "truth": true,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 1.0
+      },
+      {
+       "key": "VCCRNZQBSJXYJD",
+       "smiles": "O=c1c(O)c(-c2ccccc2)oc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.4545
+      },
+      {
+       "key": "RHMXXJGYXNZAPX",
+       "smiles": "Cc1cc(O)c2c(c1)C(=O)c1cc(O)cc(O)c1C2=O",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.2391
+      }
+     ],
+     "base_top": [
+      {
+       "key": "TZBJGXHYKVUXJN",
+       "smiles": "O=c1c(-c2ccc(O)cc2)coc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.5
+      },
+      {
+       "key": "VCCRNZQBSJXYJD",
+       "smiles": "O=c1c(O)c(-c2ccccc2)oc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.4545
+      },
+      {
+       "key": "FXNFHKRTJBSTCS",
+       "smiles": "O=c1cc(-c2ccccc2)oc2cc(O)c(O)c(O)c12",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.5366
+      },
+      {
+       "key": "RHMXXJGYXNZAPX",
+       "smiles": "Cc1cc(O)c2c(c1)C(=O)c1cc(O)cc(O)c1C2=O",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.2391
+      },
+      {
+       "key": "KZNIFHPLKGYRTM",
+       "smiles": "O=c1cc(-c2ccc(O)cc2)oc2cc(O)cc(O)c12",
+       "truth": true,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 1.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "T:VCCRNZQBSJXYJD",
+   "key": "VCCRNZQBSJXYJD",
+   "molecule_id": "demo-06",
+   "panel": "T",
+   "truth": {
+    "smiles": "O=c1c(O)c(-c2ccccc2)oc2cc(O)cc(O)c12",
+    "formula": "C15H10O5"
+   },
+   "facts": {
+    "mass": 270.052823,
+    "adducts": [
+     "[M+H]+"
+    ],
+    "n_spectra": 1,
+    "np_score": 1.7,
+    "truth_refs": 1,
+    "mode": "positive",
+    "nn_public": 0.59,
+    "scaffold_in_train": true
+   },
+   "spectra": [
+    {
+     "precursor": 271.0601,
+     "adduct": "[M+H]+",
+     "polarity": "positive",
+     "peaks": [
+      [
+       215.0703,
+       0.55
+      ],
+      [
+       225.0546,
+       0.27
+      ],
+      [
+       227.0703,
+       1.0
+      ],
+      [
+       229.0495,
+       0.42
+      ],
+      [
+       243.0652,
+       0.18
+      ],
+      [
+       253.0495,
+       0.21
+      ],
+      [
+       271.0601,
+       0.36
+      ]
+     ]
+    }
+   ],
+   "results": {
+    "S2": {
+     "rank": null,
+     "base_rank": null,
+     "has_base": true,
+     "formula_rank": 1,
+     "in_db": true,
+     "in_window": true,
+     "pool": 296,
+     "n_same_formula": 49,
+     "top1_tanimoto": 0.45454545454545453,
+     "best_tanimoto": 0.45454545454545453,
+     "loss": {
+      "absent": 0.0,
+      "window": 0.0,
+      "top25": 1.0,
+      "formula": 0.0,
+      "isomer": 0.0
+     },
+     "top": [
+      {
+       "key": "KZNIFHPLKGYRTM",
+       "smiles": "O=c1cc(-c2ccc(O)cc2)oc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.4545
+      },
+      {
+       "key": "TZBJGXHYKVUXJN",
+       "smiles": "O=c1c(-c2ccc(O)cc2)coc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.4444
+      },
+      {
+       "key": "FXNFHKRTJBSTCS",
+       "smiles": "O=c1cc(-c2ccccc2)oc2cc(O)c(O)c(O)c12",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.4444
+      },
+      {
+       "key": "RHMXXJGYXNZAPX",
+       "smiles": "Cc1cc(O)c2c(c1)C(=O)c1cc(O)cc(O)c1C2=O",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.2292
+      },
+      {
+       "key": "YDQWDHRMZQUTBA",
+       "smiles": "O=C1c2cccc(O)c2C(=O)c2c(O)cc(CO)cc21",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.1852
+      }
+     ],
+     "base_top": [
+      {
+       "key": "KZNIFHPLKGYRTM",
+       "smiles": "O=c1cc(-c2ccc(O)cc2)oc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.4545
+      },
+      {
+       "key": "TZBJGXHYKVUXJN",
+       "smiles": "O=c1c(-c2ccc(O)cc2)coc2cc(O)cc(O)c12",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.4444
+      },
+      {
+       "key": "FXNFHKRTJBSTCS",
+       "smiles": "O=c1cc(-c2ccccc2)oc2cc(O)c(O)c(O)c12",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.4444
+      },
+      {
+       "key": "RHMXXJGYXNZAPX",
+       "smiles": "Cc1cc(O)c2c(c1)C(=O)c1cc(O)cc(O)c1C2=O",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.2292
+      },
+      {
+       "key": "YDQWDHRMZQUTBA",
+       "smiles": "O=C1c2cccc(O)c2C(=O)c2c(O)cc(CO)cc21",
+       "truth": false,
+       "formula": "C15H10O5",
+       "same_formula": true,
+       "tanimoto": 0.1852
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "note": "作り物の見本。有名な植物成分6種を正解に見立て、候補は同じ組成式の異性体、スペクトルは正確な質量から計算した。順位や点は決めた値で、競技のデータは含まない。"
+}

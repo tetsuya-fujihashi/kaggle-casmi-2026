@@ -1,0 +1,19 @@
+{
+  "id": "<kaggle-username>/casmi26-exp063-mist",
+  "title": "casmi26-exp063-mist",
+  "code_file": "casmi26-exp063-mist.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "false",
+  "dataset_sources": [
+    "<kaggle-username>/casmi-mist-v1"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "<kaggle-username>/casmi26-exp063-mist-cache"
+  ],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}

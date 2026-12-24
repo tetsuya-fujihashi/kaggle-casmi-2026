@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASMI 結果レビュー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.1.7/dist/smiles-drawer.min.js"></script>
+<style>
+/* Layout: sticky run bar, scope row, one rank-distribution strip, then the bench: molecule queue left, molecule sheet right.
+   World: a mass-spectrometer screen beside a lab notebook. Ink grays everywhere; colour lives in the spectrum and structures. */
+:root {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --raised: #eceff4;
+  --ink: #111827;
+  --muted: #4b5565;
+  --faint: #6b7487;
+  --rule: rgba(17, 24, 39, 0.10);
+  --rule-strong: rgba(17, 24, 39, 0.20);
+  --accent: #2a52be;
+  --accent-ink: #ffffff;
+  --good: #15803d;
+  --bad: #c62828;
+  --stick: #1f2937;
+  --d-mid: #8f98a8;
+  --d-low: #c6ccd6;
+  --d-out: #dfa3a3;
+  --c-isomer: #2a52be;
+  --c-formula: #8fa6e0;
+  --c-top25: #8b93a3;
+  --c-window: #c3c9d3;
+  --c-absent: #4b5565;
+  --overlay: rgba(42, 82, 190, 0.14);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --font-text: "IBM Plex Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --barH: 56px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0d14; --surface: #11141c; --raised: #1a1e28; --ink: #eef0f5; --muted: #a3a9b8; --faint: #7f879a;
+    --rule: rgba(238, 240, 245, 0.09); --rule-strong: rgba(238, 240, 245, 0.18);
+    --accent: #8eaaf5; --accent-ink: #0b0d14; --good: #4cc38a; --bad: #ef6a6e; --stick: #d6dbe5;
+    --d-mid: #6d7587; --d-low: #3e4556; --d-out: #7a3537;
+    --c-isomer: #8eaaf5; --c-formula: #4a64a6; --c-top25: #7a8296; --c-window: #3b4252; --c-absent: #b9bfcc;
+    --overlay: rgba(142, 170, 245, 0.14); --shadow: none; --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b0d14; --surface: #11141c; --raised: #1a1e28; --ink: #eef0f5; --muted: #a3a9b8; --faint: #7f879a;
+  --rule: rgba(238, 240, 245, 0.09); --rule-strong: rgba(238, 240, 245, 0.18);
+  --accent: #8eaaf5; --accent-ink: #0b0d14; --good: #4cc38a; --bad: #ef6a6e; --stick: #d6dbe5;
+  --d-mid: #6d7587; --d-low: #3e4556; --d-out: #7a3537;
+  --c-isomer: #8eaaf5; --c-formula: #4a64a6; --c-top25: #7a8296; --c-window: #3b4252; --c-absent: #b9bfcc;
+  --overlay: rgba(142, 170, 245, 0.14); --shadow: none; --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: 14px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
+[hidden] { display: none !important; }
+button, select, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, .mono { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+h1, h2, h3 { font-weight: 500; text-wrap: balance; word-break: auto-phrase; }
+p { line-height: 1.7; }
+kbd { display: inline-block; min-width: 18px; padding: 0 4px; font-family: var(--font-data); font-size: 11px; line-height: 16px; text-align: center; color: var(--muted); background: var(--surface); border: 1px solid var(--rule-strong); border-bottom-width: 2px; border-radius: 4px; }
+
+/* run bar */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--rule); }
+.bar-in { max-width: 1480px; min-height: 56px; margin: 0 auto; padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.brand { display: flex; align-items: center; gap: 8px; margin-right: auto; min-width: 0; }
+.mark { width: 18px; height: 18px; flex: none; color: var(--ink); }
+.brand-text { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.brand-name { font-size: 16px; font-weight: 500; }
+.brand-sub { font-size: 12px; color: var(--faint); }
+.runbox { display: flex; align-items: center; gap: 8px; }
+.lbl { font-size: 12px; color: var(--faint); }
+select, input[type="search"], input[type="text"], textarea { min-width: 0; min-height: 32px; padding: 4px 8px; background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 8px; }
+textarea { width: 100%; padding: 8px; line-height: 1.6; resize: vertical; }
+.btn { min-height: 32px; padding: 4px 12px; font-weight: 500; background: var(--raised); border: 1px solid var(--rule-strong); border-radius: 8px; cursor: pointer; transition: background-color 120ms var(--ease), border-color 120ms var(--ease), transform 120ms var(--ease); }
+.btn:hover:not([disabled]) { border-color: var(--faint); }
+.btn:active:not([disabled]) { transform: scale(0.98); }
+.btn.primary { color: var(--accent-ink); background: var(--accent); border-color: transparent; }
+.btn.ghost { background: transparent; }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.mini { padding: 0 8px; font-size: 12px; line-height: 22px; color: var(--muted); white-space: nowrap; background: transparent; border: 1px solid var(--rule-strong); border-radius: 6px; cursor: pointer; transition: border-color 120ms var(--ease), color 120ms var(--ease); }
+.mini:hover { color: var(--ink); border-color: var(--faint); }
+.tabs { display: flex; gap: 4px; padding: 4px; background: var(--raised); border-radius: 8px; }
+.tabs a { padding: 4px 12px; font-weight: 500; color: var(--muted); text-decoration: none; border-radius: 4px; transition: background-color 120ms var(--ease), color 120ms var(--ease); }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { color: var(--ink); background: var(--surface); box-shadow: var(--shadow); }
+.dbstate { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.dbstate i { width: 6px; height: 6px; flex: none; background: var(--faint); border-radius: 50%; }
+.dbstate[data-s="ok"] i { background: var(--good); }
+.dbstate[data-s="slow"] i, .dbstate[data-s="error"] i { background: var(--bad); }
+
+/* page */
+.wrap { max-width: 1480px; margin: 0 auto; padding-block: 16px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#app { display: grid; gap: 16px; }
+.empty { max-width: 720px; margin: 32px auto; padding: 24px; display: grid; gap: 12px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; }
+.empty .mark { width: 32px; height: 32px; color: var(--faint); }
+.empty h1 { margin: 0; font-size: 20px; line-height: 1.4; }
+.empty-body { display: grid; gap: 12px; }
+.empty p { margin: 0; max-width: 65ch; }
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; line-height: 1.7; }
+.empty code { padding: 0 4px; font-size: 12px; background: var(--raised); border-radius: 4px; word-break: break-all; }
+.empty .btn { justify-self: start; }
+.empty-note { color: var(--muted); }
+
+.scope { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.seg { display: inline-flex; max-width: 100%; overflow: hidden; background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 8px; }
+.seg button { display: flex; flex-direction: column; align-items: flex-start; padding: 4px 12px; line-height: 1.4; text-align: left; color: var(--muted); background: transparent; border: 0; cursor: pointer; transition: background-color 120ms var(--ease), color 120ms var(--ease); }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { color: var(--ink); background: var(--raised); }
+.seg button small { font-size: 12px; color: var(--faint); }
+.seg button[disabled] { opacity: 0.45; cursor: not-allowed; }
+.seg.small button { flex-direction: row; padding: 2px 12px; font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip-btn { padding: 4px 12px; color: var(--muted); background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 8px; cursor: pointer; transition: background-color 120ms var(--ease), color 120ms var(--ease); }
+.chip-btn[aria-pressed="true"] { color: var(--ink); background: var(--raised); border-color: var(--faint); }
+.runmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-left: auto; font-size: 12px; color: var(--faint); }
+.runmeta b { font-weight: 500; color: var(--muted); }
+.runbox select { max-width: min(52vw, 360px); }
+
+/* rank distribution strip */
+.strip { display: grid; grid-template-columns: minmax(168px, 220px) minmax(0, 1fr); gap: 16px 32px; align-items: center; padding: 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; }
+@media (max-width: 720px) { .strip { grid-template-columns: minmax(0, 1fr); } }
+.sum-num { display: block; font-family: var(--font-data); font-size: 28px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.sum-lbl { display: block; margin-top: 8px; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.dist { display: flex; gap: 2px; height: 12px; overflow: hidden; background: var(--raised); border-radius: 4px; }
+.dist button { min-width: 4px; padding: 0; border: 0; cursor: pointer; transition: opacity 120ms var(--ease); }
+.dist.filtered button:not([aria-pressed="true"]) { opacity: 0.3; }
+.dist-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px; }
+.dist-legend button { display: inline-flex; align-items: center; gap: 8px; padding: 2px 8px; font-size: 13px; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 6px; cursor: pointer; transition: background-color 120ms var(--ease), border-color 120ms var(--ease); }
+.dist-legend button:hover { border-color: var(--rule-strong); }
+.dist-legend button b { font-family: var(--font-data); font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.dist-legend button[aria-pressed="true"] { color: var(--ink); background: var(--raised); border-color: var(--rule-strong); }
+.dist-n { margin-left: auto; font-size: 12px; color: var(--faint); }
+.sw { display: inline-block; width: 8px; height: 8px; flex: none; border-radius: 2px; }
+
+/* molecule bench */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; }
+.filters label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--faint); }
+.filters select { max-width: 224px; font-size: 13px; color: var(--ink); }
+.filters input[type="search"] { flex: 1 1 200px; font-size: 13px; }
+.filters .check { cursor: pointer; }
+
+.bench { display: grid; grid-template-columns: minmax(256px, 320px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .bench { grid-template-columns: minmax(0, 1fr); } }
+.queue { min-width: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; }
+.queue-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; font-size: 12px; color: var(--faint); border-bottom: 1px solid var(--rule); }
+.queue-head .keys { display: inline-flex; align-items: center; gap: 4px; }
+.queue-list { max-height: 44vh; overflow-y: auto; }
+@media (min-width: 901px) {
+  .queue { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--barH) + 16px); }
+  .queue-list { max-height: calc(100vh - var(--barH) - 88px); }
+}
+.row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 48px; padding: 4px 12px; text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--rule); cursor: pointer; transition: background-color 120ms var(--ease); }
+.row:hover { background: var(--raised); }
+.row.on { background: var(--raised); }
+.row-main { display: flex; flex-direction: column; min-width: 0; }
+.row-key { overflow: hidden; font-family: var(--font-data); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.row.on .row-key { font-weight: 500; }
+.row-sub { overflow: hidden; font-size: 12px; color: var(--faint); text-overflow: ellipsis; white-space: nowrap; }
+.row-end { display: flex; align-items: center; gap: 8px; }
+.rk { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 24px; padding: 0 4px; font-family: var(--font-data); font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; background: var(--raised); border-radius: 6px; }
+.rk.b1 { color: var(--good); }
+.rk.b4 { color: var(--bad); }
+.rk.big { height: 40px; padding: 0 12px; font-size: 20px; border-radius: 8px; }
+.dl { font-family: var(--font-data); font-size: 12px; white-space: nowrap; }
+.dl.up { color: var(--good); }
+.dl.down { color: var(--bad); }
+.dot { display: inline-block; width: 6px; height: 6px; background: var(--ink); border-radius: 50%; }
+.queue-empty, .sheet-empty { padding: 16px; color: var(--muted); }
+
+.sheet { display: grid; gap: 12px; min-width: 0; }
+.card { min-width: 0; padding: 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
+.card h2, .card h3 { margin: 0; font-size: 14px; }
+.card h2 { font-size: 15px; }
+.card-note { font-size: 12px; color: var(--faint); }
+.cap { max-width: 80ch; margin: 12px 0 0; font-size: 12px; line-height: 1.6; color: var(--faint); }
+.sh-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; }
+.sh-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sh-key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; }
+.sh-key .mono { word-break: break-all; }
+.sh-sub { margin-top: 4px; font-size: 12px; color: var(--muted); }
+.sh-loss { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 2px 8px; font-size: 12px; color: var(--muted); white-space: nowrap; border: 1px solid var(--rule-strong); border-radius: 6px; }
+.chip.good { color: var(--good); }
+.sh-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: "main aside"; gap: 12px; align-items: start; }
+.sh-main { grid-area: main; display: grid; gap: 12px; min-width: 0; }
+.sh-aside { grid-area: aside; display: grid; gap: 12px; align-content: start; min-width: 0; }
+@media (max-width: 1260px) {
+  .sh-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "aside" "main"; }
+  .sh-aside { grid-template-columns: repeat(auto-fit, minmax(264px, 1fr)); }
+}
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; margin: 0; font-size: 13px; }
+.kv dt { color: var(--faint); white-space: nowrap; }
+.kv dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+.tagset { display: flex; flex-wrap: wrap; gap: 4px; }
+.tagset button { padding: 2px 8px; font-size: 13px; color: var(--muted); background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 6px; cursor: pointer; transition: background-color 120ms var(--ease), border-color 120ms var(--ease), color 120ms var(--ease); }
+.tagset button:hover:not([disabled]) { border-color: var(--faint); }
+.tagset button[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: transparent; }
+.tagset button[disabled] { cursor: not-allowed; opacity: 0.6; }
+.tag-add { display: flex; gap: 8px; margin-top: 8px; }
+.tag-add input { flex: 1 1 auto; font-size: 13px; }
+.ann-row { display: grid; gap: 4px; margin-top: 12px; }
+.save { font-size: 12px; color: var(--faint); }
+.others { display: grid; gap: 8px; margin: 0; padding: 0; font-size: 13px; list-style: none; }
+.others li { padding-top: 8px; border-top: 1px solid var(--rule); }
+
+.spec-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.spec-chips button { padding: 0 8px; font-family: var(--font-data); font-size: 12px; line-height: 22px; color: var(--muted); background: transparent; border: 1px solid var(--rule-strong); border-radius: 6px; cursor: pointer; transition: background-color 120ms var(--ease), color 120ms var(--ease); }
+.spec-chips button[aria-pressed="true"] { color: var(--ink); background: var(--raised); border-color: var(--faint); }
+.spec-plot { min-height: 120px; }
+.spec-plot svg { display: block; width: 100%; height: auto; }
+.ax { fill: var(--faint); font-family: var(--font-data); font-size: 11px; }
+.ax-t { fill: var(--faint); font-family: var(--font-text); font-size: 12px; }
+.gridline { stroke: var(--rule); stroke-width: 1; }
+.tick { stroke: var(--rule-strong); stroke-width: 1; }
+.stick { stroke: var(--stick); stroke-width: 1.5; }
+.stick:hover { stroke: var(--accent); stroke-width: 3; }
+.pre { stroke: var(--accent); stroke-width: 1.25; stroke-dasharray: 4 4; }
+.pre-t { fill: var(--accent); font-family: var(--font-text); font-size: 12px; }
+.pk { fill: var(--muted); font-family: var(--font-data); font-size: 11px; }
+
+.pair-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 640px) { .pair-grid { grid-template-columns: minmax(0, 1fr); } }
+figure { display: grid; gap: 8px; align-content: start; min-width: 0; margin: 0; }
+figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 13px; color: var(--muted); }
+figcaption b { font-weight: 500; color: var(--ink); }
+.mol { display: flex; align-items: center; justify-content: center; max-width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 6px; }
+.mol svg { width: 100%; height: 100%; }
+.mol.big { background: var(--raised); }
+.nodraw { padding: 8px; font-size: 12px; color: var(--faint); text-align: center; overflow-wrap: anywhere; }
+.smi { display: flex; align-items: flex-start; gap: 8px; min-width: 0; font-size: 12px; color: var(--faint); }
+.smi code { min-width: 0; overflow-wrap: anywhere; }
+.ok { color: var(--good); }
+.ng { color: var(--muted); }
+
+.cand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.cand { display: grid; gap: 4px; min-width: 0; padding: 8px; border: 1px solid var(--rule); border-radius: 6px; }
+.cand.is-truth { padding: 7px; border: 2px solid var(--good); }
+.cand-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 12px; }
+.cand-top .truth { font-weight: 500; color: var(--good); }
+.cn { font-family: var(--font-data); color: var(--muted); }
+.cand-meta { display: flex; flex-wrap: wrap; gap: 0 8px; min-width: 0; font-size: 12px; color: var(--faint); }
+.cand-meta .mono { overflow-wrap: anywhere; }
+.rep { color: var(--muted); }
+.grp { font-family: var(--font-text); color: var(--faint); }
+.cand-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.cand-chips button { padding: 0 8px; font-size: 12px; line-height: 22px; color: var(--muted); background: transparent; border: 1px solid var(--rule-strong); border-radius: 6px; cursor: pointer; transition: background-color 120ms var(--ease), color 120ms var(--ease); }
+.cand-chips button[aria-pressed="true"] { color: var(--ink); background: var(--raised); border-color: var(--faint); }
+
+/* summary */
+.stack { display: grid; gap: 16px; }
+.table-wrap { overflow-x: auto; }
+.tbl { width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+.tbl th, .tbl td { padding: 8px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+.tbl th:first-child, .tbl td:first-child { text-align: left; }
+.tbl thead th { font-size: 12px; font-weight: 500; color: var(--faint); }
+.tbl tr.total td { font-weight: 500; border-top: 1px solid var(--rule-strong); }
+.lossrow, .axisrow { display: grid; grid-template-columns: 72px minmax(0, 1fr) 56px; gap: 12px; align-items: center; }
+.lossrow { margin: 8px 0; font-size: 13px; }
+.lossrow .v { font-family: var(--font-data); font-size: 12px; text-align: right; }
+.track { display: flex; gap: 1px; height: 16px; overflow: hidden; background: var(--raised); border-radius: 4px; }
+.track span { display: block; height: 100%; }
+.axis { position: relative; height: 16px; }
+.axis span { position: absolute; top: 0; font-family: var(--font-data); font-size: 11px; color: var(--faint); transform: translateX(-50%); }
+.axis span:first-child { transform: none; }
+.axis span:last-child { transform: translateX(-100%); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+
+.toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 50; max-width: calc(100vw - 32px); padding: 8px 16px; font-size: 13px; color: var(--bg); background: var(--ink); border-radius: 8px; box-shadow: var(--shadow-float); transform: translateX(-50%); }
+.drop { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: var(--overlay); }
+.drop div { padding: 24px 32px; font-weight: 500; background: var(--surface); border: 2px dashed var(--accent); border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="bar" id="bar">
+  <div class="bar-in">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 16V9M9 16V3M14 16V7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      <div class="brand-text">
+        <span class="brand-name">CASMI 結果レビュー</span>
+        <span class="brand-sub">reviewの分子の当たり外れを見て、理由を残す</span>
+      </div>
+    </div>
+    <div class="runbox">
+      <label class="lbl" for="runSel">実験</label>
+      <select id="runSel"></select>
+      <button type="button" class="btn" id="openBtn">記録を開く</button>
+      <input type="file" id="fileIn" accept=".json,.gz" multiple hidden>
+    </div>
+    <nav class="tabs" aria-label="表示">
+      <a href="#molecules" data-tab="molecules">分子</a>
+      <a href="#summary" data-tab="summary">集計</a>
+    </nav>
+    <span class="dbstate" id="dbState" role="status"><i></i>メモはこのブラウザに保存</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="empty" id="empty">
+    <svg class="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 16V9M9 16V3M14 16V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+    <h1 id="emptyTitle">実験の記録を開いてください</h1>
+    <div id="emptyBody" class="empty-body">
+      <p>記録のファイル（<code>review_*.json.gz</code>）を読んで、分子ごとの当たり外れを見ます。記録はこのブラウザの外へは送りません。タグとメモも、このブラウザの中だけに保存します。</p>
+      <ol class="steps">
+        <li>まず見本を開く。「記録を開く」で<code>tools/review/demo/review_demo.json</code>を選ぶか、この画面に置く（作り物のデータ）</li>
+        <li>自分の実験の記録は<code>tools/review/build_review.py</code>で作る。作り方は<code>tools/review/README.md</code>にある</li>
+        <li>一度開いた記録はこのブラウザが覚えているので、次からは上の「実験」から選ぶ</li>
+      </ol>
+      <p class="empty-note">評価の出力の<code>report_*.json</code>もそのまま開けます。ただし、パネル、組成式、前回の25件は出ません。</p>
+    </div>
+    <button type="button" class="btn primary" id="openBtn2">記録を開く</button>
+  </section>
+
+  <section id="app" hidden>
+    <div class="scope">
+      <div class="seg" id="condSeg" role="group" aria-label="条件"></div>
+      <div class="chips" id="panelChips" role="group" aria-label="パネル"></div>
+      <div class="runmeta" id="runMeta"></div>
+    </div>
+    <div class="strip" id="strip"></div>
+
+    <div id="view-molecules" class="stack">
+      <div class="filters">
+        <label for="fBucket">順位 <select id="fBucket"></select></label>
+        <label for="fDelta">前回との差 <select id="fDelta"></select></label>
+        <label for="fReason">外した理由 <select id="fReason"></select></label>
+        <label for="fTag">タグ・メモ <select id="fTag"></select></label>
+        <label for="fSort">並べ方 <select id="fSort"></select></label>
+        <input type="search" id="fQ" placeholder="キー・SMILES・組成式" aria-label="分子を探す">
+      </div>
+      <div class="bench">
+        <aside class="queue" aria-label="分子の一覧">
+          <div class="queue-head" id="queueHead"></div>
+          <div class="queue-list" id="queue" role="listbox" tabindex="0" aria-label="分子"></div>
+        </aside>
+        <article class="sheet" id="sheet"></article>
+      </div>
+    </div>
+    <div id="view-summary" class="stack" hidden></div>
+  </section>
+</main>
+<div class="drop" id="drop" hidden><div>ここに記録を置く</div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/* Pure data logic: no DOM access, so it can be checked on its own. */
+const CasmiLogic = (() => {
+  'use strict';
+  const REASON_ORDER = ['formula', 'isomer', 'top25', 'window', 'absent'];
+
+  /** Rank 1..25, or null when the truth is not in the 25 (null, 0, missing). */
+  function rankNorm(value) {
+    const n = typeof value === 'string' ? Number(value) : value;
+    return typeof n === 'number' && Number.isFinite(n) && n >= 1 ? Math.round(n) : null;
+  }
+  function bucketOf(rank) {
+    if (!rank) return 'out';
+    if (rank === 1) return '1';
+    if (rank <= 5) return '2-5';
+    return '6-25';
+  }
+  function rr(rank) { return rank ? 1 / rank : 0; }
+  function reasonOf(res) {
+    if (res.rank === 1) return null;
+    if (res.loss) {
+      let best = null;
+      let val = 0;
+      for (const k of REASON_ORDER) {
+        const v = Number(res.loss[k]) || 0;
+        if (v > val + 1e-12) { best = k; val = v; }
+      }
+      if (best) return best;
+    }
+    return res.rank ? 'unknown' : 'top25';
+  }
+  function finishResult(r) {
+    r.bucket = bucketOf(r.rank);
+    r.rr = rr(r.rank);
+    r.baseRR = r.hasBase ? rr(r.baseRank) : null;
+    if (!r.hasBase) r.delta = 'none';
+    else if (r.rr > r.baseRR + 1e-12) r.delta = 'up';
+    else if (r.rr < r.baseRR - 1e-12) r.delta = 'down';
+    else r.delta = 'same';
+    r.reason = reasonOf(r);
+    return r;
+  }
+  function normCand(c) {
+    const item = typeof c === 'string' ? { smiles: c } : (c || {});
+    return {
+      key: item.key ?? null,
+      smiles: item.smiles ?? '',
+      truth: !!(item.truth ?? item.is_truth),
+      formula: item.formula ?? null,
+      same: item.same_formula ?? null,
+      tan: item.tanimoto ?? null,
+      votes: item.votes ?? null,
+      source: item.source ?? null,
+      repaired: item.repaired ?? null,
+      group: item.group ?? null,
+    };
+  }
+  function emptyResult() {
+    return { rank: null, baseRank: null, hasBase: false, formulaRank: null, inDb: null, inWindow: null, pool: null,
+      nSameFormula: null, top1Tan: null, bestTan: null, loss: null, top: [], baseTop: null, formulas: null, gen: null, where: null };
+  }
+  function finishRun(run) {
+    run.conds = ['S1', 'S2', 'G', 'GEN'].filter((c) => run.mols.some((m) => m.res[c]));
+    run.panels = [...new Set(run.mols.map((m) => m.panel))].filter((p) => p && p !== '?').sort();
+    run.byId = new Map(run.mols.map((m) => [m.id, m]));
+    return run;
+  }
+  function normBundle(raw) {
+    const mols = raw.molecules.map((m) => {
+      const res = {};
+      for (const [cond, r] of Object.entries(m.results || {})) {
+        res[cond] = finishResult(Object.assign(emptyResult(), {
+          rank: rankNorm(r.rank),
+          baseRank: rankNorm(r.base_rank),
+          hasBase: !!r.has_base,
+          formulaRank: rankNorm(r.formula_rank),
+          inDb: r.in_db ?? null,
+          inWindow: r.in_window ?? null,
+          pool: r.pool ?? null,
+          nSameFormula: r.n_same_formula ?? null,
+          top1Tan: r.top1_tanimoto ?? null,
+          bestTan: r.best_tanimoto ?? null,
+          loss: r.loss || null,
+          top: (r.top || []).map(normCand),
+          baseTop: Array.isArray(r.base_top) ? r.base_top.map(normCand) : null,
+          formulas: Array.isArray(r.formulas) ? r.formulas.map((g) => ({
+            formula: g.formula, order: g.order, truthFormula: !!g.is_truth_formula, cands: (g.candidates || []).map(normCand),
+          })) : null,
+          gen: r.gen || null,
+          where: r.where || null,
+        }));
+        if (Object.prototype.hasOwnProperty.call(r, 'reason')) res[cond].reason = r.reason || null;
+      }
+      // A class 2 query whose answer is not in the DB is class 3: show it there.
+      if (res.S2 && res.S2.inDb === false && !res.G) { res.G = res.S2; delete res.S2; }
+      const panel = m.panel || '?';
+      const truth = m.truth || {};
+      return {
+        id: m.id || `${panel}:${m.key}`,
+        key: String(m.key),
+        panel,
+        truth: { smiles: truth.smiles || '', formula: truth.formula || null },
+        facts: m.facts || {},
+        spectra: Array.isArray(m.spectra) ? m.spectra : [],
+        res,
+      };
+    });
+    return finishRun({ runId: String(raw.run_id || 'run'), baseRun: raw.base_run || null, kind: 'bundle', subset: raw.subset || 'review', mols });
+  }
+  function normReport(raw, fileName) {
+    const isG = /_G\.json(\.gz)?$/i.test(fileName || '');
+    const mols = raw.molecules.map((m, i) => {
+      const key = String(m.metric_key || m.key || m.id || `molecule-${i + 1}`);
+      const add = m.added || {};
+      const base = add.base_rank || {};
+      const regs = m.regimes || {};
+      const hasB = !!(regs.B && Array.isArray(regs.B.top25) && regs.B.top25.length);
+      const lossCond = isG ? 'G' : (hasB ? 'S2' : 'S1');
+      const res = {};
+      for (const [reg, r] of Object.entries(regs)) {
+        if (!r || !Array.isArray(r.top25) || !r.top25.length) continue;
+        if (isG && reg !== 'B') continue;
+        const cond = isG ? 'G' : (reg === 'A' ? 'S1' : 'S2');
+        res[cond] = finishResult(Object.assign(emptyResult(), {
+          rank: rankNorm(r.rank),
+          baseRank: rankNorm(base[reg]),
+          hasBase: Object.prototype.hasOwnProperty.call(base, reg),
+          inWindow: m.truth_in_window ?? null,
+          pool: m.pool ?? null,
+          loss: cond === lossCond ? (add.loss || null) : null,
+          top: r.top25.map(normCand),
+        }));
+      }
+      const truthSmiles = m.truth_smiles || (typeof m.truth === 'string' ? m.truth : '') || '';
+      if (!Object.keys(res).length) {
+        const list = m.guesses || m.top25 || m.predictions || [];
+        const top = list.map((g) => {
+          const c = normCand(g);
+          const flagged = g && typeof g === 'object' && ('is_truth' in g || 'truth' in g);
+          if (!flagged) c.truth = !!truthSmiles && c.smiles === truthSmiles;
+          return c;
+        });
+        const idx = top.findIndex((t) => t.truth);
+        res.S2 = finishResult(Object.assign(emptyResult(), { rank: idx < 0 ? null : idx + 1, top }));
+      }
+      return {
+        id: key,
+        key,
+        panel: '?',
+        truth: { smiles: truthSmiles, formula: null },
+        facts: add.strata || {},
+        spectra: Array.isArray(m.spectra) ? m.spectra.filter((s) => s && Array.isArray(s.peaks) && s.peaks.length) : [],
+        res,
+      };
+    });
+    const stem = String(fileName || 'report').replace(/\.json(\.gz)?$/i, '').replace(/^report_/, '');
+    const runId = String(raw.run_id || stem);
+    return finishRun({ runId: isG ? `${runId}_G` : runId, baseRun: raw.base_run || null, kind: 'report', mols });
+  }
+  function normalize(raw, fileName) {
+    if (!raw || !Array.isArray(raw.molecules) || !raw.molecules.length) {
+      throw new Error('molecules の配列がないファイルです');
+    }
+    return raw.format === 'casmi-review-v1' ? normBundle(raw) : normReport(raw, fileName);
+  }
+  function stats(mols, cond) {
+    const s = { n: 0, b: { 1: 0, '2-5': 0, '6-25': 0, out: 0 }, mrr: 0, baseN: 0, baseMrr: null, mrrOnBase: null,
+      up: 0, down: 0, loss: {}, lossN: 0 };
+    let sum = 0; let sumOnBase = 0; let sumBase = 0;
+    const loss = { formula: 0, isomer: 0, top25: 0, window: 0, absent: 0 };
+    for (const m of mols) {
+      const r = m.res[cond];
+      if (!r) continue;
+      s.n += 1;
+      s.b[r.bucket] += 1;
+      sum += r.rr;
+      if (r.hasBase) { s.baseN += 1; sumOnBase += r.rr; sumBase += r.baseRR; }
+      if (r.delta === 'up') s.up += 1;
+      else if (r.delta === 'down') s.down += 1;
+      if (r.loss) { s.lossN += 1; for (const k of REASON_ORDER) loss[k] += Number(r.loss[k]) || 0; }
+    }
+    s.mrr = s.n ? sum / s.n : 0;
+    if (s.baseN) { s.baseMrr = sumBase / s.baseN; s.mrrOnBase = sumOnBase / s.baseN; }
+    for (const k of REASON_ORDER) s.loss[k] = s.lossN ? loss[k] / s.lossN : 0;
+    return s;
+  }
+  return { normalize, bucketOf, reasonOf, rankNorm, stats, REASON_ORDER };
+})();
+</script>
+
+<script>
+(() => {
+  'use strict';
+  document.documentElement.setAttribute('lang', 'ja');
+  const L = CasmiLogic;
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
+  const isNum = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
+  const fx = (v, d = 2) => (isNum(v) ? Number(v).toFixed(d) : '—');
+  const nf = (v) => (isNum(v) ? Number(v).toLocaleString('ja-JP') : '—');
+  const yn = (v) => (v === true ? 'はい' : v === false ? 'いいえ' : '—');
+  const signed = (v, d = 3) => (isNum(v) ? (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(d) : '—');
+  /** Run fn on the next frame, or after 50 ms when frames do not arrive (hidden page, headless). */
+  function nextFrame(fn) {
+    let done = false;
+    const run = () => { if (!done) { done = true; fn(); } };
+    try { requestAnimationFrame(run); } catch (e) { /* no frames */ }
+    setTimeout(run, 50);
+  }
+  const frame = () => new Promise((resolve) => nextFrame(() => setTimeout(resolve, 0)));
+
+  const COND = { S1: ['class 1', '参照スペクトルあり'], S2: ['class 2', '参照なし、DBにある'], G: ['class 3', 'DBにない'], GEN: ['生成だけ', '書いた構造だけで並べた'] };
+  const TAGS = ['位置異性体', '別の骨格', 'スペクトルが薄い', '説明できないピークが多い', 'ラベルが怪しい', '規則のヒント'];
+  const VERDICTS = [['', '未判断'], ['fixable', '直せそう'], ['accept', '仕方ない']];
+  const REASON = { formula: '組成式で負け', isomer: '異性体で負け', top25: '25位の外', window: '質量の窓の外', absent: 'DBにない', unknown: '理由の記録なし', gen_formula: '組成式を外した', gen_missing: '正解を書けなかった', gen_low: '書いたが25位の外', gen_rank: '書いたが1位でない' };
+  const REASON_KEYS = ['formula', 'isomer', 'top25', 'window', 'absent', 'unknown', 'gen_rank', 'gen_low', 'gen_missing', 'gen_formula'];
+  const REASON_COLOR = { formula: 'var(--c-formula)', isomer: 'var(--c-isomer)', top25: 'var(--c-top25)', window: 'var(--c-window)', absent: 'var(--c-absent)' };
+  const SRC_ORDER = ['学習データ', 'COCONUT', '天然物の表', 'PubChem', 'MS-GPT'];
+  const BUCKETS = [['1', '1位', 'var(--good)'], ['2-5', '2–5位', 'var(--d-mid)'], ['6-25', '6–25位', 'var(--d-low)'], ['out', '25位の外', 'var(--d-out)']];
+  const BUCKET = Object.fromEntries(BUCKETS.map(([k, t]) => [k, t]));
+  const BUCKET_CLASS = { 1: 'b1', '2-5': 'b2', '6-25': 'b3', out: 'b4' };
+  const MODE = { both: '正と負', positive: '正', negative: '負' };
+  const TABS = ['molecules', 'summary'];
+  const DEFAULT_F = { bucket: 'all', delta: 'all', reason: 'all', tag: 'all', q: '' };
+  const SUBSET = { review: 'review', demo: '作り物の見本', 'public-sample': '公開サンプル' };
+  const subsetName = (run) => SUBSET[run.subset] || 'review';
+
+  const S = {
+    runs: new Map(), cached: [], runId: null, booting: true,
+    cond: 'S2', panel: 'all', tab: 'molecules', f: { ...DEFAULT_F }, sort: 'file',
+    sel: null, spec: -1, cands: 'now', list: [],
+    store: 'none', ann: new Map(),
+    noteDraft: null, noteTimer: null,
+  };
+
+  /* ---------- preferences (this browser only) ---------- */
+  const PREF = 'casmi-review-ui-v1';
+  function loadPrefs() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PREF) || '{}');
+      if (typeof p.runId === 'string') S.runId = p.runId;
+      if (COND[p.cond]) S.cond = p.cond;
+      if (typeof p.panel === 'string') S.panel = p.panel;
+      if (p.f && typeof p.f === 'object') S.f = { ...DEFAULT_F, ...p.f, q: '' };
+      if (typeof p.sort === 'string') S.sort = p.sort;
+      if (p.cands === 'base' || p.cands === 'now') S.cands = p.cands;
+    } catch (e) { /* storage unavailable */ }
+  }
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREF, JSON.stringify({ runId: S.runId, cond: S.cond, panel: S.panel, f: { ...S.f, q: '' }, sort: S.sort, cands: S.cands }));
+    } catch (e) { /* storage unavailable */ }
+  }
+
+  /* ---------- IndexedDB: remembers opened files in this browser; gives up instead of waiting forever ---------- */
+  let idbPromise = null;
+  function idb() {
+    if (idbPromise) return idbPromise;
+    idbPromise = new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(null), 3000);
+      const done = (v) => { clearTimeout(timer); resolve(v); };
+      try {
+        const req = indexedDB.open('casmi-review', 1);
+        req.onupgradeneeded = () => { try { req.result.createObjectStore('runs'); } catch (e) { /* exists */ } };
+        req.onsuccess = () => done(req.result);
+        req.onerror = () => done(null);
+        req.onblocked = () => done(null);
+      } catch (e) { done(null); }
+    });
+    return idbPromise;
+  }
+  async function idbDo(mode, fn) {
+    const db = await idb();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(null), 4000);
+      const done = (v) => { clearTimeout(timer); resolve(v); };
+      try {
+        const tx = db.transaction('runs', mode);
+        const req = fn(tx.objectStore('runs'));
+        tx.oncomplete = () => done(req ? req.result : true);
+        tx.onerror = () => done(null);
+        tx.onabort = () => done(null);
+      } catch (e) { done(null); }
+    });
+  }
+  const idbPut = (k, v) => idbDo('readwrite', (st) => st.put(v, k));
+  const idbGet = (k) => idbDo('readonly', (st) => st.get(k));
+  const idbDel = (k) => idbDo('readwrite', (st) => st.delete(k));
+  const idbKeys = () => idbDo('readonly', (st) => st.getAllKeys());
+
+  async function refreshCached() {
+    const keys = (await idbKeys()) || [];
+    const metas = [];
+    for (const k of keys) {
+      if (typeof k === 'string' && k.startsWith('meta:')) {
+        const meta = await idbGet(k);
+        if (meta && meta.runId) metas.push(meta);
+      }
+    }
+    S.cached = metas;
+  }
+  function knownRuns() {
+    const ids = new Set(S.cached.map((m) => m.runId));
+    for (const id of S.runs.keys()) ids.add(id);
+    return [...ids].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  }
+
+  /* ---------- reading files ---------- */
+  async function blobText(blob) {
+    const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+    if (head[0] === 0x1f && head[1] === 0x8b) {
+      if (typeof DecompressionStream === 'undefined') throw new Error('このブラウザは .gz を開けません。.json を開いてください');
+      return new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    }
+    return blob.text();
+  }
+  async function openFiles(files) {
+    let last = null;
+    for (const file of files) {
+      try {
+        setBusy(`${file.name}を読み込み中…`);
+        await frame();
+        const raw = JSON.parse(await blobText(file));
+        const run = L.normalize(raw, file.name);
+        S.runs.set(run.runId, run);
+        await idbPut(`blob:${run.runId}`, file);
+        await idbPut(`meta:${run.runId}`, { runId: run.runId, name: file.name, savedAt: Date.now(), kind: run.kind, createdAt: String(raw.created_at || '') });
+        last = run.runId;
+      } catch (e) {
+        toast(`${file.name}を開けませんでした：${e && e.message ? e.message : e}`);
+      }
+    }
+    await refreshCached();
+    setBusy('');
+    if (last) await selectRun(last);
+    else renderAll();
+  }
+  async function selectRun(id) {
+    if (!id) return;
+    let run = S.runs.get(id);
+    if (!run) {
+      setBusy(`${id}を読み込み中…`);
+      await frame();
+      try {
+        const meta = await idbGet(`meta:${id}`);
+        const blob = await idbGet(`blob:${id}`);
+        if (!blob) throw new Error('このブラウザに記録が残っていません。もう一度「記録を開く」から開いてください');
+        run = L.normalize(JSON.parse(await blobText(blob)), (meta && meta.name) || id);
+        S.runs.set(id, run);
+      } catch (e) {
+        setBusy('');
+        S.booting = false;
+        toast(String(e && e.message ? e.message : e));
+        renderAll();
+        return;
+      }
+      setBusy('');
+    }
+    for (const k of [...S.runs.keys()]) if (k !== id && S.runs.size > 2) S.runs.delete(k);
+    S.booting = false;
+    S.runId = id;
+    if (!run.conds.includes(S.cond)) S.cond = run.conds.includes('S2') ? 'S2' : run.conds[0];
+    if (S.panel !== 'all' && !run.panels.includes(S.panel)) S.panel = 'all';
+    S.sel = null;
+    S.spec = -1;
+    savePrefs();
+    renderAll();
+  }
+  let forgetArmed = null;
+  async function forgetRun(id) {
+    await idbDel(`blob:${id}`);
+    await idbDel(`meta:${id}`);
+    S.runs.delete(id);
+    await refreshCached();
+    const next = knownRuns()[0];
+    S.runId = null;
+    if (next) await selectRun(next);
+    else { savePrefs(); renderAll(); }
+    toast(`${id}をこのブラウザから消しました`);
+  }
+
+  /* ---------- tags and notes, kept in this browser (localStorage) ---------- */
+  const NOTES = 'casmi-review-notes-v1';
+  function annId(runId, cond, key) {
+    return `${runId}~${cond}~${key}`.replace(/[^A-Za-z0-9_\-.~:@+]/g, '_').slice(0, 190);
+  }
+  function annOf(m, cond = S.cond, runId = S.runId) { return S.ann.get(annId(runId, cond, m.key)) || null; }
+  const hasAnn = (a) => !!(a && ((Array.isArray(a.tags) && a.tags.length) || (typeof a.note === 'string' && a.note.trim()) || a.verdict));
+  const canEdit = () => S.store !== 'none';
+
+  /** Read the saved tags and notes; the store is 'none' when this browser keeps nothing. */
+  function loadAnn() {
+    let text = null;
+    try { text = localStorage.getItem(NOTES); S.store = 'ok'; } catch (e) { S.store = 'none'; }
+    let saved = {};
+    try { saved = JSON.parse(text || '{}') || {}; } catch (e) { saved = {}; }
+    S.ann = new Map(Object.entries(typeof saved === 'object' ? saved : {}));
+  }
+  function saveAnn() {
+    try {
+      localStorage.setItem(NOTES, JSON.stringify(Object.fromEntries(S.ann)));
+      S.store = 'ok';
+      setSave('saved');
+    } catch (e) {
+      S.store = 'error';
+      setSave('error');
+      toast('このブラウザに保存できませんでした。空き容量か設定を確かめてください');
+    }
+    renderDbState();
+  }
+  function annBody(runId, cond, m, prev, patch) {
+    const now = new Date().toISOString();
+    return {
+      run_id: runId,
+      condition: cond,
+      key: m.key,
+      panel: m.panel,
+      tags: Array.isArray(prev.tags) ? [...prev.tags] : [],
+      note: typeof prev.note === 'string' ? prev.note : '',
+      verdict: typeof prev.verdict === 'string' ? prev.verdict : '',
+      created_at: prev.created_at || now,
+      ...patch,
+      updated_at: now,
+    };
+  }
+  function writeAnn(m, patch) {
+    if (!canEdit()) return;
+    const id = annId(S.runId, S.cond, m.key);
+    S.ann.set(id, annBody(S.runId, S.cond, m, S.ann.get(id) || {}, patch));
+    saveAnn();
+    softRender();
+  }
+  function flushNote() {
+    if (!S.noteDraft) return;
+    clearTimeout(S.noteTimer);
+    const { runId, cond, molId, text } = S.noteDraft;
+    S.noteDraft = null;
+    const run = S.runs.get(runId);
+    const m = run && run.byId.get(molId);
+    if (!m || !canEdit()) return;
+    const id = annId(runId, cond, m.key);
+    const prev = S.ann.get(id) || {};
+    if ((prev.note || '') === text) return;
+    S.ann.set(id, annBody(runId, cond, m, prev, { note: text }));
+    saveAnn();
+    softRender();
+  }
+
+  /* ---------- selections ---------- */
+  function cur() { return S.runs.get(S.runId) || null; }
+  const panelName = (p) => (p && p !== '?' ? `パネル${p}` : '');
+  function scoped() {
+    const run = cur();
+    if (!run) return [];
+    return run.mols.filter((m) => m.res[S.cond] && (S.panel === 'all' || m.panel === S.panel));
+  }
+  function allTags() {
+    const set = new Set(TAGS);
+    for (const a of S.ann.values()) if (Array.isArray(a.tags)) a.tags.forEach((t) => set.add(String(t)));
+    return [...set];
+  }
+  function applyFilters(list) {
+    const q = S.f.q.trim().toLowerCase();
+    return list.filter((m) => {
+      const r = m.res[S.cond];
+      if (S.f.bucket !== 'all' && r.bucket !== S.f.bucket) return false;
+      if (S.f.delta !== 'all' && r.delta !== S.f.delta) return false;
+      if (S.f.reason !== 'all' && r.reason !== S.f.reason) return false;
+      if (S.f.tag !== 'all') {
+        const a = annOf(m);
+        if (S.f.tag === 'any') { if (!hasAnn(a)) return false; }
+        else if (S.f.tag === 'none') { if (hasAnn(a)) return false; }
+        else if (S.f.tag.startsWith('v:')) { if (!a || a.verdict !== S.f.tag.slice(2)) return false; }
+        else if (!a || !Array.isArray(a.tags) || !a.tags.includes(S.f.tag)) return false;
+      }
+      if (q) {
+        const hay = `${m.key} ${m.truth.smiles} ${m.truth.formula || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+  function sortList(list) {
+    const arr = [...list];
+    const res = (m) => m.res[S.cond];
+    const tie = (a, b) => `${a.panel}${a.key}`.localeCompare(`${b.panel}${b.key}`);
+    const diff = (m) => (res(m).hasBase ? res(m).rr - res(m).baseRR : null);
+    const by = (val, dir) => (a, b) => {
+      const va = val(a); const vb = val(b);
+      if (va === null && vb === null) return tie(a, b);
+      if (va === null) return 1;
+      if (vb === null) return -1;
+      return (dir === 'asc' ? va - vb : vb - va) || tie(a, b);
+    };
+    if (S.sort === 'worse') arr.sort(by(diff, 'asc'));
+    else if (S.sort === 'better') arr.sort(by(diff, 'desc'));
+    else if (S.sort === 'loss') arr.sort(by((m) => res(m).rr, 'asc'));
+    else if (S.sort === 'mass') arr.sort(by((m) => (isNum(m.facts.mass) ? Number(m.facts.mass) : null), 'asc'));
+    else if (S.sort === 'np') arr.sort(by((m) => (isNum(m.facts.np_score) ? Number(m.facts.np_score) : null), 'desc'));
+    else arr.sort(tie);
+    return arr;
+  }
+  function selectMol(id, scroll) {
+    flushNote();
+    S.sel = id;
+    S.spec = -1;
+    renderList(scroll);
+    renderSheet();
+  }
+  function move(step) {
+    if (!S.list.length) return;
+    const idx = S.list.findIndex((m) => m.id === S.sel);
+    const next = S.list[Math.max(0, Math.min(S.list.length - 1, (idx < 0 ? 0 : idx + step)))];
+    if (next && next.id !== S.sel) selectMol(next.id, true);
+  }
+  /* ---------- rendering ---------- */
+  let softQueued = false;
+  function softRender() {
+    if (softQueued) return;
+    softQueued = true;
+    nextFrame(() => {
+      softQueued = false;
+      if (!cur()) return;
+      if (S.tab === 'molecules') { renderFilterOptions(); renderList(false); renderAnnBox(); renderOthers(); }
+      else renderSummary();
+    });
+  }
+  function renderAll() {
+    renderRunBar();
+    renderTabs();
+    const run = cur();
+    $('#empty').hidden = !!run;
+    $('#app').hidden = !run;
+    if (!run) { renderEmpty(); return; }
+    renderScope();
+    renderStrip();
+    $('#view-molecules').hidden = S.tab !== 'molecules';
+    $('#view-summary').hidden = S.tab !== 'summary';
+    if (S.tab === 'molecules') renderMolecules();
+    else renderSummary();
+  }
+  function renderEmpty(busyText) {
+    const loading = !!busyText || (S.booting && (S.runId || S.cached.length));
+    $('#emptyTitle').textContent = busyText || (loading ? '前回の記録を読み込み中…' : '実験の記録を開いてください');
+    $('#emptyBody').hidden = loading;
+    $('#openBtn2').hidden = loading;
+  }
+  function renderRunBar() {
+    const sel = $('#runSel');
+    const ids = knownRuns();
+    if (!ids.length) {
+      sel.innerHTML = '<option value="">まだ開いていません</option>';
+      sel.disabled = true;
+      return;
+    }
+    sel.disabled = false;
+    sel.innerHTML = (S.runId ? '' : '<option value="">選んでください</option>')
+      + ids.map((id) => `<option value="${esc(id)}"${id === S.runId ? ' selected' : ''}>${esc(id)}</option>`).join('');
+  }
+  function renderTabs() {
+    document.querySelectorAll('.tabs a').forEach((a) => {
+      if (a.dataset.tab === S.tab) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  function renderDbState() {
+    const el = $('#dbState');
+    const text = S.store === 'ok' ? 'メモはこのブラウザに保存' : S.store === 'error' ? 'メモを保存できません' : 'メモは保存されません';
+    el.innerHTML = `<i></i>${esc(text)}`;
+    el.dataset.s = S.store;
+  }
+  function setBusy(text) {
+    if ($('#app').hidden) { if (text) renderEmpty(text); else renderEmpty(); return; }
+    if (text) $('#runMeta').textContent = text;
+  }
+  let toastTimer = null;
+  function toast(text) {
+    const el = $('#toast');
+    el.textContent = text;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 4200);
+  }
+  function setSave(state) {
+    const el = $('#saveState');
+    if (!el) return;
+    el.textContent = state === 'saving' ? '保存中…' : state === 'saved' ? '保存しました' : state === 'error' ? '保存できませんでした' : '';
+  }
+
+  function renderScope() {
+    const run = cur();
+    $('#condSeg').innerHTML = ['S1', 'S2', 'G', 'GEN'].filter((c) => run.conds.includes(c)).map((c) => (
+      `<button type="button" data-cond="${c}" aria-pressed="${c === S.cond}">${COND[c][0]}<small>${COND[c][1]}</small></button>`
+    )).join('');
+    $('#panelChips').innerHTML = run.panels.length
+      ? [['all', 'すべてのパネル'], ...run.panels.map((p) => [p, panelName(p)])].map(([v, t]) => (
+        `<button type="button" class="chip-btn" data-panel="${esc(v)}" aria-pressed="${v === S.panel}">${esc(t)}</button>`
+      )).join('')
+      : '<span class="lbl">この形式にはパネルがありません</span>';
+    const armed = forgetArmed === run.runId;
+    $('#runMeta').innerHTML = `<span><b class="mono">${esc(run.runId)}</b> ・ ${run.baseRun ? `前回：<span class="mono">${esc(run.baseRun)}</span>` : '前回なし'} ・ ${nf(run.mols.length)}分子（${esc(subsetName(run))}）${run.kind === 'report' ? ' ・ report_*.json の形式' : ''}</span>`
+      + `<button type="button" class="mini" id="forgetBtn">${armed ? 'もう一度押すと消す' : 'このブラウザから消す'}</button>`;
+  }
+  function renderStrip() {
+    const s = L.stats(scoped(), S.cond);
+    const filtered = S.f.bucket !== 'all';
+    const segs = BUCKETS.map(([k, t, c]) => (s.b[k]
+      ? `<button type="button" tabindex="-1" data-bucket="${k}" aria-pressed="${S.f.bucket === k}" aria-label="${t} ${s.b[k]}分子" title="${t} ${s.b[k]}分子" style="flex:${s.b[k]} 1 0px;background:${c}"></button>`
+      : '')).join('');
+    const legend = BUCKETS.map(([k, t, c]) => (
+      `<button type="button" data-bucket="${k}" aria-pressed="${S.f.bucket === k}"><i class="sw" style="background:${c}"></i>${t}<b>${nf(s.b[k])}</b></button>`
+    )).join('');
+    const cmp = s.baseMrr !== null ? `前回比 ${signed(s.mrrOnBase - s.baseMrr)}` : '前回の記録なし';
+    $('#strip').innerHTML = `
+      <div><span class="sum-num">${fx(s.mrr, 3)}</span><span class="sum-lbl">MRR@25 ・ ${cmp}</span></div>
+      <div>
+        <div class="dist${filtered ? ' filtered' : ''}">${segs}</div>
+        <div class="dist-legend" role="group" aria-label="順位で絞る">${legend}<span class="dist-n">${nf(s.n)}分子</span></div>
+      </div>`;
+  }
+
+  function renderMolecules() {
+    renderFilterOptions();
+    renderList(true);
+    renderSheet();
+  }
+  function options(el, items, value) {
+    el.innerHTML = items.map(([v, t]) => `<option value="${esc(v)}"${v === value ? ' selected' : ''}>${esc(t)}</option>`).join('');
+    if (![...el.options].some((o) => o.value === value)) el.value = items[0][0];
+  }
+  function renderFilterOptions() {
+    const base = scoped();
+    const count = (fn) => base.filter(fn).length;
+    options($('#fBucket'), [['all', 'すべて'], ...BUCKETS.map(([k, t]) => [k, `${t}（${count((m) => m.res[S.cond].bucket === k)}）`])], S.f.bucket);
+    const hasBase = base.some((m) => m.res[S.cond].hasBase);
+    options($('#fDelta'), hasBase
+      ? [['all', 'すべて'], ['up', `上がった（${count((m) => m.res[S.cond].delta === 'up')}）`], ['down', `下がった（${count((m) => m.res[S.cond].delta === 'down')}）`], ['same', `同じ（${count((m) => m.res[S.cond].delta === 'same')}）`], ['none', `前回なし（${count((m) => m.res[S.cond].delta === 'none')}）`]]
+      : [['all', '前回の記録なし']], S.f.delta);
+    $('#fDelta').disabled = !hasBase;
+    const reasons = REASON_KEYS.filter((k) => base.some((m) => m.res[S.cond].reason === k));
+    options($('#fReason'), [['all', 'すべて'], ...reasons.map((k) => [k, `${REASON[k]}（${count((m) => m.res[S.cond].reason === k)}）`])], S.f.reason);
+    const tagCount = (t) => count((m) => { const a = annOf(m); return !!a && Array.isArray(a.tags) && a.tags.includes(t); });
+    options($('#fTag'), [
+      ['all', 'すべて'],
+      ['any', `タグかメモあり（${count((m) => hasAnn(annOf(m)))}）`],
+      ['none', `まだ何もない（${count((m) => !hasAnn(annOf(m)))}）`],
+      ['v:fixable', `直せそう（${count((m) => (annOf(m) || {}).verdict === 'fixable')}）`],
+      ['v:accept', `仕方ない（${count((m) => (annOf(m) || {}).verdict === 'accept')}）`],
+      ...allTags().map((t) => [t, `${t}（${tagCount(t)}）`]),
+    ], S.f.tag);
+    options($('#fSort'), [
+      ['file', 'パネルとキーの順'],
+      ['worse', hasBase ? '前回から下がった順' : '前回から下がった順（記録なし）'],
+      ['better', hasBase ? '前回から上がった順' : '前回から上がった順（記録なし）'],
+      ['loss', '順位の悪い順'],
+      ['mass', '質量の小さい順'],
+      ['np', 'NPスコアの高い順'],
+    ], S.sort);
+    if ($('#fQ').value !== S.f.q) $('#fQ').value = S.f.q;
+  }
+  const rankShort = (r) => (r ? `${r}位` : '外');
+  const rankLong = (r) => (r ? `${r}位` : '25位の外');
+  function rowHtml(m) {
+    const r = m.res[S.cond];
+    const a = annOf(m);
+    let delta = '';
+    const was = `前回${rankLong(r.baseRank)} → 今回${rankLong(r.rank)}`;
+    if (r.delta === 'up') delta = `<span class="dl up" title="${was}">▲${rankShort(r.baseRank)}から</span>`;
+    else if (r.delta === 'down') delta = `<span class="dl down" title="${was}">▼${rankShort(r.baseRank)}から</span>`;
+    const sub = [panelName(m.panel), r.reason ? REASON[r.reason] : '1位で正解'].filter(Boolean).join(' ・ ');
+    return `<button type="button" class="row${m.id === S.sel ? ' on' : ''}" data-id="${esc(m.id)}" role="option" aria-selected="${m.id === S.sel}">`
+      + `<span class="rk ${BUCKET_CLASS[r.bucket]}">${r.rank ? r.rank : '外'}</span>`
+      + `<span class="row-main"><span class="row-key">${esc(m.key)}</span><span class="row-sub">${esc(sub)}</span></span>`
+      + `<span class="row-end">${delta}${hasAnn(a) ? '<span class="dot" title="タグかメモあり"></span>' : ''}</span>`
+      + '</button>';
+  }
+  function renderList(scrollToSel) {
+    S.list = sortList(applyFilters(scoped()));
+    const box = $('#queue');
+    const top = box.scrollTop;
+    if (S.sel && !S.list.some((m) => m.id === S.sel)) {
+      const run = cur();
+      const keep = run && run.byId.get(S.sel);
+      if (!keep || !keep.res[S.cond]) S.sel = null;
+    }
+    if (!S.sel && S.list.length) S.sel = S.list[0].id;
+    box.innerHTML = S.list.length
+      ? S.list.map((m) => rowHtml(m)).join('')
+      : '<div class="queue-empty">条件に合う分子がありません。絞り込みを緩めてください。</div>';
+    box.scrollTop = top;
+    $('#queueHead').innerHTML = `<span>${nf(S.list.length)}分子</span><span class="keys"><kbd>J</kbd><kbd>K</kbd>で前後の分子へ</span>`;
+    if (scrollToSel) {
+      const el = box.querySelector('.row.on');
+      if (el) el.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  /* ---------- molecule sheet ---------- */
+  function lossChips(r) {
+    if (r.rank === 1) return '<span class="chip good">1位で正解</span>';
+    if (r.gen) return `<span class="chip">${REASON[r.reason] || ''}</span>`;
+    if (r.loss) {
+      const parts = L.REASON_ORDER.filter((k) => (Number(r.loss[k]) || 0) > 1e-9);
+      if (parts.length) {
+        return parts.map((k) => `<span class="chip" title="この分子で失った点"><i class="sw" style="background:${REASON_COLOR[k]}"></i>${REASON[k]} ${fx(r.loss[k], 2)}</span>`).join('');
+      }
+    }
+    return `<span class="chip">${REASON[r.reason] || ''}</span>`;
+  }
+  // Where the answer is when it is not in the 25 (build_where.py).
+  function whereLong(r) {
+    const w = r.where;
+    if (!w) return '';
+    if (r.rank) return `${r.rank}位`;
+    if (isNum(w.rank)) return `${nf(w.rank)}位（点を付けた${nf(w.n_scored)}件のうち）`;
+    if (r.inDb === false) {
+      if (isNum(w.edit_rank)) return `DBにない。直した候補${nf(w.n_edits)}件の中で${nf(w.edit_rank)}位`;
+      return w.n_edits ? `DBにない。直した候補${nf(w.n_edits)}件にもない` : 'DBにない。直した候補もない';
+    }
+    if (r.inWindow === false) return 'DBにあるが、質量の窓の外';
+    return `質量の窓にあるが、点を付けた${nf(w.n_scored)}件に入っていない`;
+  }
+  function whereChip(r) {
+    const w = r.where;
+    if (!w || r.rank) return '';
+    let text = '正解は点を付けた候補にない';
+    if (isNum(w.rank)) text = `正解は${nf(w.rank)}位`;
+    else if (r.inDb === false) text = isNum(w.edit_rank) ? `正解は直した候補の${nf(w.edit_rank)}位` : '正解は候補にない';
+    else if (r.inWindow === false) text = '正解は質量の窓の外';
+    return `<span class="chip" title="${esc(whereLong(r))}">${text}</span>`;
+  }
+  function sourceTally(list) {
+    const count = new Map();
+    for (const c of list) for (const s of (Array.isArray(c.source) ? c.source : [])) count.set(s, (count.get(s) || 0) + 1);
+    if (!count.size) return '';
+    const order = (s) => (SRC_ORDER.includes(s) ? SRC_ORDER.indexOf(s) : SRC_ORDER.length);
+    const parts = [...count.keys()].sort((a, b) => order(a) - order(b)).map((s) => `${esc(s)} ${count.get(s)}件`);
+    return `出典は、構造DBの元（学習データ、COCONUT、天然物の表、PubChem。1つの構造が複数に入る）か、MS-GPTで直した候補。この${list.length}件では${parts.join('、')}。`;
+  }
+  function genFactsHtml(m, r, f) {
+    const g = r.gen;
+    const rows = [
+      ['正解の組成式', m.truth.formula ? `<span class="mono">${esc(m.truth.formula)}</span>` : '—'],
+      ['使った組成式', `${nf(g.n_formulas)}種類（正しい式は${r.formulaRank ? `${r.formulaRank}番目` : '入っていない'}）`],
+      ['残した候補', `${nf(r.pool)}件（直したもの${Math.round((Number(g.repaired_share) || 0) * 100)}%）`],
+      ['最多の票', `${nf(g.top_votes)}票（100本中）`],
+      ['正解を書けたか', g.hit_pool ? 'はい' : 'いいえ'],
+      ['1位との類似度', isNum(r.top1Tan) ? `${fx(r.top1Tan)}（最大${fx(r.bestTan)}）` : '—'],
+      ['アダクト', Array.isArray(f.adducts) && f.adducts.length ? esc(f.adducts.join('、')) : '—'],
+      ['スペクトル', isNum(f.n_spectra) ? `${nf(f.n_spectra)}本${f.mode ? `（${MODE[f.mode] || esc(f.mode)}）` : ''}` : '—'],
+    ];
+    return `<dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  }
+  function factsHtml(m, r) {
+    const f = m.facts || {};
+    if (r.gen) return genFactsHtml(m, r, f);
+    const rows = [
+      ['正解の組成式', m.truth.formula ? `<span class="mono">${esc(m.truth.formula)}</span>` : '—'],
+      ...(r.where ? [['正解の位置', esc(whereLong(r))]] : []),
+      ['窓の候補', isNum(r.pool) ? `${nf(r.pool)}件${isNum(r.nSameFormula) ? `（同じ式${nf(r.nSameFormula)}件）` : ''}` : '—'],
+      ['正しい式の順位', r.formulaRank ? `${r.formulaRank}位` : (r.top.length && m.truth.formula ? '25件にない' : '—')],
+      ['1位との類似度', isNum(r.top1Tan) ? `${fx(r.top1Tan)}（最大${fx(r.bestTan)}）` : '—'],
+      ['DB ・ 窓', `${yn(r.inDb)} ・ ${yn(r.inWindow)}`],
+      ['中性質量', isNum(f.mass) ? `<span class="mono">${fx(f.mass, 4)}</span>` : '—'],
+      ['アダクト', Array.isArray(f.adducts) && f.adducts.length ? esc(f.adducts.join('、')) : '—'],
+      ['スペクトル', isNum(f.n_spectra) ? `${nf(f.n_spectra)}本${f.mode ? `（${MODE[f.mode] || esc(f.mode)}）` : ''}` : '—'],
+      ['NPスコア', fx(f.np_score)],
+      ['参照スペクトル', isNum(f.truth_refs) ? `${nf(f.truth_refs)}本` : '—'],
+      ['学習データとの近さ', fx(f.nn_public)],
+      ['骨格が学習にある', yn(f.scaffold_in_train)],
+    ];
+    return `<dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  }
+  function specIndex(m) {
+    if (S.spec >= 0 && S.spec < m.spectra.length) return S.spec;
+    let best = 0;
+    let most = -1;
+    m.spectra.forEach((sp, i) => {
+      const n = Array.isArray(sp.peaks) ? sp.peaks.length : 0;
+      if (n > most) { most = n; best = i; }
+    });
+    return best;
+  }
+  function specChips(m) {
+    const si = specIndex(m);
+    return m.spectra.map((sp, i) => {
+      const n = Array.isArray(sp.peaks) ? sp.peaks.length : 0;
+      return `<button type="button" data-spec="${i}" aria-pressed="${i === si}">${esc(sp.adduct || '?')} ${fx(sp.precursor, 2)} ・ ${n}本</button>`;
+    }).join('');
+  }
+  function niceStep(span, target) {
+    const raw = span / target;
+    const p = 10 ** Math.floor(Math.log10(raw));
+    const f = raw / p;
+    return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+  }
+  function spectrumSvg(sp, width) {
+    const W = Math.round(Math.max(320, Math.min(1000, width || 760)));
+    const H = 240; const ml = 40; const mr = 16; const mt = 28; const mb = 32;
+    const peaks = (sp.peaks || []).filter((p) => Array.isArray(p) && isNum(p[0]) && isNum(p[1]) && Number(p[1]) > 0).map((p) => [Number(p[0]), Number(p[1])]);
+    if (!peaks.length) return '<p class="cap">ピークがありません</p>';
+    const maxI = Math.max(...peaks.map((p) => p[1]));
+    const pre = isNum(sp.precursor) ? Number(sp.precursor) : null;
+    let lo = Math.min(50, ...peaks.map((p) => p[0]));
+    let hi = Math.max(...peaks.map((p) => p[0]), pre ?? -Infinity);
+    const step = niceStep(Math.max(hi - lo, 20), W < 500 ? 4 : 8);
+    lo = Math.max(0, Math.floor(lo / step) * step);
+    hi = Math.ceil((hi + step * 0.2) / step) * step;
+    const x = (mz) => ml + ((mz - lo) / (hi - lo)) * (W - ml - mr);
+    const y = (v) => mt + (1 - v) * (H - mt - mb);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="MS/MSスペクトル。前駆体${pre !== null ? pre.toFixed(2) : '不明'}">`;
+    for (const v of [0.25, 0.5, 0.75, 1]) s += `<line class="gridline" x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}"/>`;
+    for (let t = lo; t <= hi + 1e-9; t += step) s += `<line class="gridline" x1="${x(t)}" x2="${x(t)}" y1="${mt}" y2="${y(0)}"/>`;
+    s += `<line class="tick" x1="${ml}" x2="${W - mr}" y1="${y(0)}" y2="${y(0)}"/>`;
+    for (const v of [0, 0.5, 1]) s += `<text class="ax" x="${ml - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)}</text>`;
+    for (let t = lo; t <= hi + 1e-9; t += step) s += `<text class="ax" x="${x(t)}" y="${y(0) + 20}" text-anchor="middle">${Math.round(t)}</text>`;
+    s += `<text class="ax" x="${W - mr}" y="${H - 2}" text-anchor="end">m/z</text>`;
+    s += `<text class="ax-t" x="${ml}" y="${mt - 12}">相対強度（%）</text>`;
+    if (pre !== null) {
+      const px = x(pre);
+      const anchor = px > W - 120 ? 'end' : 'start';
+      s += `<line class="pre" x1="${px}" x2="${px}" y1="${y(0)}" y2="${mt - 4}"/>`;
+      s += `<text class="pre-t" x="${anchor === 'end' ? px - 4 : px + 4}" y="${mt - 12}" text-anchor="${anchor}">前駆体 ${pre.toFixed(2)}</text>`;
+    }
+    for (const [mz, it] of peaks) {
+      const v = it / maxI;
+      s += `<line class="stick" x1="${x(mz).toFixed(1)}" x2="${x(mz).toFixed(1)}" y1="${y(0).toFixed(1)}" y2="${y(v).toFixed(1)}"><title>m/z ${mz.toFixed(4)} ・ ${(v * 100).toFixed(1)}%</title></line>`;
+    }
+    const placed = [];
+    let labelled = 0;
+    for (const [mz, it] of [...peaks].sort((a, b) => b[1] - a[1])) {
+      if (labelled >= 8) break;
+      const px = x(mz);
+      const v = it / maxI;
+      if (placed.some((q) => Math.abs(q - px) < 40)) continue;
+      if (pre !== null && v > 0.86 && Math.abs(px - x(pre)) < 96) continue;
+      placed.push(px);
+      labelled += 1;
+      s += `<text class="pk" x="${px.toFixed(1)}" y="${(y(v) - 4).toFixed(1)}" text-anchor="middle">${mz.toFixed(2)}</text>`;
+    }
+    return `${s}</svg>`;
+  }
+  function renderSpectrum(m) {
+    const box = $('#specPlot');
+    if (!box) return;
+    const sp = m.spectra[specIndex(m)];
+    box.innerHTML = sp ? spectrumSvg(sp, box.clientWidth) : '<p class="cap">スペクトルの記録がありません</p>';
+  }
+  function candCard(c, i, showGroup) {
+    const meta = [];
+    if (c.formula) meta.push(`<span class="mono">${esc(c.formula)}</span>`);
+    if (c.same === true) meta.push('<span class="ok">同じ式</span>');
+    else if (c.same === false) meta.push('<span class="ng">別の式</span>');
+    if (isNum(c.tan)) meta.push(`<span>類似度 ${fx(c.tan)}</span>`);
+    if (isNum(c.votes)) meta.push(`<span>${nf(c.votes)}票</span>`);
+    if (c.repaired) meta.push('<span class="rep">直した</span>');
+    if (c.source) meta.push(`<span>出典 ${esc(Array.isArray(c.source) ? c.source.join('、') : c.source)}</span>`);
+    const group = showGroup && c.group ? `<span class="grp"> ・ ${c.group}番目の式</span>` : '';
+    return `<div class="cand${c.truth ? ' is-truth' : ''}" title="${esc(c.smiles)}">`
+      + `<div class="cand-top"><span class="cn">${i + 1}${group}</span>${c.truth ? '<span class="truth">正解</span>' : ''}</div>`
+      + `<div class="mol sm" data-smi="${esc(c.smiles)}"></div>`
+      + `<div class="cand-meta">${meta.join('')}</div></div>`;
+  }
+  function figure(title, extra, smiles) {
+    return `<figure><figcaption>${title}${extra}</figcaption><div class="mol big" data-smi="${esc(smiles)}"></div>`
+      + `<div class="smi"><code>${esc(smiles)}</code>${smiles ? `<button type="button" class="mini" data-copy="${esc(smiles)}">コピー</button>` : ''}</div></figure>`;
+  }
+  function renderSheet() {
+    const run = cur();
+    const el = $('#sheet');
+    const m = S.sel && run.byId.get(S.sel);
+    if (!m || !m.res[S.cond]) { el.innerHTML = '<div class="card sheet-empty">条件に合う分子がありません</div>'; return; }
+    const r = m.res[S.cond];
+    const arrow = r.delta === 'up' ? ' <span class="dl up">▲</span>' : r.delta === 'down' ? ' <span class="dl down">▼</span>' : '';
+    const baseLine = r.hasBase ? `前回（${esc(run.baseRun || '')}）${rankLong(r.baseRank)} → 今回${rankLong(r.rank)}${arrow}` : '前回の記録なし';
+    const top1 = r.top[0];
+    const truthFormula = m.truth.formula ? ` <span class="mono">${esc(m.truth.formula)}</span>` : '';
+    let pair = figure('<b>正解</b>', truthFormula, m.truth.smiles);
+    if (top1) {
+      const label = top1.truth ? '<b>今回の1位</b> <span class="ok">正解と同じ</span>' : '<b>今回の1位</b>';
+      const bits = [];
+      if (top1.formula) bits.push(`<span class="mono">${esc(top1.formula)}</span>`);
+      if (top1.same === true && !top1.truth) bits.push('<span class="ok">組成式は同じ</span>');
+      if (top1.same === false) bits.push('<span>組成式が違う</span>');
+      if (isNum(top1.tan) && !top1.truth) bits.push(`<span>類似度 ${fx(top1.tan)}</span>`);
+      pair += figure(label, bits.length ? ` ${bits.join(' ')}` : '', top1.smiles);
+    } else {
+      pair += '<figure><figcaption><b>今回の1位</b></figcaption><div class="mol big"><span class="nodraw">候補がありません</span></div></figure>';
+    }
+    const groups = r.formulas || [];
+    const groupSel = /^f\d+$/.test(S.cands) ? groups.find((g) => `f${g.order}` === S.cands) || null : null;
+    const showBase = !groupSel && S.cands === 'base' && r.baseTop && r.baseTop.length;
+    const list = groupSel ? groupSel.cands : showBase ? r.baseTop : r.top;
+    const candTitle = groupSel ? `${groupSel.order}番目の式で残した${groupSel.cands.length}件` : (groups.length ? '提出した25件' : '上位25件');
+    const candSwitch = groups.length
+      ? `<div class="cand-chips" role="group" aria-label="どの候補を見るか"><button type="button" data-cands="now" aria-pressed="${!groupSel}">提出した25件</button>${groups.map((g) => `<button type="button" data-cands="f${g.order}" aria-pressed="${groupSel === g}">${g.order}番目の式 <span class="mono">${esc(g.formula)}</span>${g.truthFormula ? '（正しい式）' : ''}</button>`).join('')}</div>`
+      : `<div class="seg small" role="group" aria-label="どの実験の25件か">
+          <button type="button" data-cands="now" aria-pressed="${!showBase}">今回：${esc(run.runId)}</button>
+          <button type="button" data-cands="base" aria-pressed="${!!showBase}"${r.baseTop && r.baseTop.length ? '' : ' disabled'}>前回：${esc(run.baseRun || 'なし')}</button>
+        </div>`;
+    const candCap = r.gen
+      ? '緑の枠が正解。票は、その組成式で書いた100本のうち、その構造が書かれた回数。「直した」は、組成式が合わない構造を1〜2か所書き換えて合わせた候補。類似度は正解とのTanimoto。'
+      : '緑の枠が正解。「同じ式」は正解と組成式が同じ候補。類似度は正解とのTanimoto（Morgan、半径2、4,096ビット）。';
+    el.innerHTML = `
+      <div class="sh-head">
+        <div class="sh-title">
+          <span class="rk big ${BUCKET_CLASS[r.bucket]}">${rankLong(r.rank)}</span>
+          <div>
+            <div class="sh-key"><span class="mono">${esc(m.key)}</span><button type="button" class="mini" data-copy="${esc(m.key)}">キーをコピー</button></div>
+            <div class="sh-sub">${m.panel !== '?' ? `${panelName(m.panel)} ・ ` : ''}${COND[S.cond][0]}（${COND[S.cond][1]}） ・ ${baseLine}</div>
+          </div>
+        </div>
+        <div class="sh-loss">${lossChips(r)}${whereChip(r)}</div>
+      </div>
+      <div class="sh-grid">
+        <div class="sh-aside">
+          <section class="card" id="annBox" aria-label="タグとメモ"></section>
+          <section class="card"><div class="card-head"><h3>分子の情報</h3></div>${factsHtml(m, r)}</section>
+          <section class="card" id="otherBox" hidden></section>
+        </div>
+        <div class="sh-main">
+          <section class="card">
+            <div class="card-head"><h3>スペクトル</h3><div class="spec-chips" id="specChips">${specChips(m)}</div></div>
+            <div class="spec-plot" id="specPlot"></div>
+            <p class="cap">点線が前駆体のm/z。強い順に8本までm/zを付けた。線に重ねると値が出る。</p>
+          </section>
+          <section class="card">
+            <div class="card-head"><h3>正解と今回の1位</h3></div>
+            <div class="pair-grid">${pair}</div>
+          </section>
+          <section class="card">
+            <div class="card-head">
+              <h3>${candTitle}</h3>
+              ${candSwitch}
+            </div>
+            <div class="cand-grid">${list.length ? list.map((c, i) => candCard(c, i, !groupSel && groups.length > 0)).join('') : '<p class="cap">候補がありません</p>'}</div>
+            <p class="cap">${candCap}</p>${sourceTally(list) ? `<p class="cap">${sourceTally(list)}</p>` : ''}
+          </section>
+        </div>
+      </div>`;
+    renderAnnBox(true);
+    renderOthers();
+    renderSpectrum(m);
+    drawAll(el);
+  }
+  function currentMol() {
+    const run = cur();
+    const m = run && S.sel && run.byId.get(S.sel);
+    return m && m.res[S.cond] ? m : null;
+  }
+  function renderAnnBox(rebuild) {
+    const box = $('#annBox');
+    const m = currentMol();
+    if (!box || !m) return;
+    const id = annId(S.runId, S.cond, m.key);
+    const a = S.ann.get(id) || {};
+    const tags = Array.isArray(a.tags) ? a.tags : [];
+    const editable = canEdit();
+    const disabled = editable ? '' : ' disabled';
+    const tagHtml = allTags().map((t) => `<button type="button" data-tag="${esc(t)}" aria-pressed="${tags.includes(t)}"${disabled}>${esc(t)}</button>`).join('');
+    const verdict = typeof a.verdict === 'string' ? a.verdict : '';
+    const verdictHtml = VERDICTS.map(([v, t]) => `<button type="button" data-verdict="${v}" aria-pressed="${v === verdict}"${disabled}>${t}</button>`).join('');
+    const help = editable ? '' : 'このブラウザでは保存できないため、タグとメモは使えません';
+    if (rebuild || box.dataset.ann !== id || !$('#noteIn')) {
+      box.dataset.ann = id;
+      box.innerHTML = `
+        <div class="card-head"><h3>タグとメモ</h3><span class="save" id="saveState"></span></div>
+        <div class="tagset" id="annTags">${tagHtml}</div>
+        <div class="tag-add"><input type="text" id="tagNew" placeholder="新しいタグ" aria-label="新しいタグ"${disabled}><button type="button" class="mini" id="tagAddBtn"${disabled}>足す</button></div>
+        <div class="ann-row"><span class="lbl">この外れは</span><div class="seg small" id="annVerdict" role="group" aria-label="判断">${verdictHtml}</div></div>
+        <div class="ann-row"><label class="lbl" for="noteIn">メモ</label><textarea id="noteIn" rows="4" placeholder="気づいたこと、外した理由の見立て"${disabled}></textarea></div>
+        <p class="cap" id="annHelp"${help ? '' : ' hidden'}>${esc(help)}</p>`;
+      $('#noteIn').value = typeof a.note === 'string' ? a.note : '';
+      return;
+    }
+    $('#annTags').innerHTML = tagHtml;
+    $('#annVerdict').innerHTML = verdictHtml;
+    const helpEl = $('#annHelp');
+    helpEl.textContent = help;
+    helpEl.hidden = !help;
+    const note = $('#noteIn');
+    note.disabled = !editable;
+    $('#tagNew').disabled = !editable;
+    $('#tagAddBtn').disabled = !editable;
+    const drafting = S.noteDraft && S.noteDraft.molId === m.id && S.noteDraft.cond === S.cond && S.noteDraft.runId === S.runId;
+    if (document.activeElement !== note && !drafting) note.value = typeof a.note === 'string' ? a.note : '';
+  }
+  function renderOthers() {
+    const box = $('#otherBox');
+    const m = currentMol();
+    if (!box || !m) return;
+    const mine = annId(S.runId, S.cond, m.key);
+    const rows = [...S.ann.entries()].filter(([id, a]) => id !== mine && a && a.key === m.key && hasAnn(a))
+      .sort((x, y) => String(y[1].updated_at || '').localeCompare(String(x[1].updated_at || '')));
+    box.hidden = !rows.length;
+    if (!rows.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="card-head"><h3>ほかの実験・条件でのメモ</h3></div><ul class="others">${rows.slice(0, 8).map(([, a]) => {
+      const cls = COND[a.condition] ? COND[a.condition][0] : esc(a.condition || '');
+      const v = VERDICTS.find(([k]) => k === a.verdict);
+      const bits = [Array.isArray(a.tags) ? a.tags.map(esc).join('、') : '', v && v[0] ? v[1] : '', a.note ? esc(a.note) : ''].filter(Boolean).join(' ・ ');
+      return `<li><span class="mono">${esc(a.run_id || '')}</span> ・ ${cls}<br>${bits}</li>`;
+    }).join('')}</ul>`;
+  }
+
+  /* ---------- structure drawings ---------- */
+  const svgCache = new Map();
+  const drawers = {};
+  const jobs = [];
+  let drawGen = 0;
+  let pumping = false;
+  function themeName() {
+    const t = document.documentElement.getAttribute('data-theme');
+    if (t === 'dark' || t === 'light') return t;
+    try { return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'light'; }
+  }
+  function drawer(size) {
+    if (!drawers[size]) {
+      drawers[size] = size === 'big'
+        ? new SmilesDrawer.SvgDrawer({ width: 320, height: 240, padding: 16 })
+        : new SmilesDrawer.SvgDrawer({ width: 200, height: 150, padding: 8 });
+    }
+    return drawers[size];
+  }
+  function drawAll(root) {
+    drawGen += 1;
+    jobs.length = 0;
+    root.querySelectorAll('.mol[data-smi]').forEach((el) => jobs.push({ el, gen: drawGen }));
+    if (!pumping) { pumping = true; nextFrame(pumpDraw); }
+  }
+  function pumpDraw() {
+    const t0 = performance.now();
+    while (jobs.length && performance.now() - t0 < 28) {
+      const job = jobs.shift();
+      if (job.gen === drawGen && job.el.isConnected) drawOne(job.el);
+    }
+    if (jobs.length) nextFrame(pumpDraw);
+    else pumping = false;
+  }
+  function drawOne(el) {
+    const smi = el.getAttribute('data-smi') || '';
+    const size = el.classList.contains('big') ? 'big' : 'sm';
+    const theme = themeName();
+    const cacheKey = `${theme}|${size}|${smi}`;
+    if (svgCache.has(cacheKey)) { el.innerHTML = svgCache.get(cacheKey); return; }
+    if (!smi) { el.innerHTML = '<span class="nodraw">SMILESがありません</span>'; return; }
+    if (typeof SmilesDrawer === 'undefined' || !SmilesDrawer.SvgDrawer) { el.innerHTML = `<span class="nodraw">${esc(smi)}</span>`; return; }
+    const fail = () => { el.innerHTML = `<span class="nodraw">構造を描けませんでした<br>${esc(smi)}</span>`; };
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    el.innerHTML = '';
+    el.appendChild(svg);
+    try {
+      SmilesDrawer.parse(smi, (tree) => {
+        try {
+          drawer(size).draw(tree, svg, theme);
+          svg.removeAttribute('width');
+          svg.removeAttribute('height');
+          svg.style.width = '100%';
+          svg.style.height = '100%';
+          svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+          if (svgCache.size > 800) svgCache.clear();
+          svgCache.set(cacheKey, el.innerHTML);
+        } catch (e) { fail(); }
+      }, fail);
+    } catch (e) { fail(); }
+  }
+  function onThemeChange() {
+    svgCache.clear();
+    const sheet = $('#sheet');
+    if (sheet && !$('#app').hidden && S.tab === 'molecules') drawAll(sheet);
+  }
+
+  /* ---------- summary ---------- */
+  function renderSummary() {
+    const run = cur();
+    const cond = S.cond;
+    const groups = run.panels.length ? run.panels.map((p) => [panelName(p), run.mols.filter((m) => m.panel === p)]) : [];
+    groups.push(['全体', run.mols]);
+    const rows = groups.map(([name, mols]) => [name, L.stats(mols, cond)]).filter(([, s]) => s.n > 0);
+    const table = rows.map(([name, s], i) => `<tr${i === rows.length - 1 ? ' class="total"' : ''}>
+        <td>${esc(name)}</td><td>${nf(s.n)}</td><td>${fx(s.mrr, 3)}</td>
+        <td>${s.baseMrr !== null ? fx(s.baseMrr, 3) : '—'}</td><td>${s.baseMrr !== null ? signed(s.mrrOnBase - s.baseMrr) : '—'}</td>
+        <td>${nf(s.b[1])}</td><td>${nf(s.b['2-5'])}</td><td>${nf(s.b['6-25'])}</td><td>${nf(s.b.out)}</td>
+        <td>${s.baseN ? nf(s.up) : '—'}</td><td>${s.baseN ? nf(s.down) : '—'}</td></tr>`).join('');
+    const lossRows = rows.filter(([, s]) => s.lossN > 0).map(([name, s]) => {
+      const total = L.REASON_ORDER.reduce((acc, k) => acc + s.loss[k], 0);
+      const segs = L.REASON_ORDER.map((k) => (s.loss[k] > 0 ? `<span style="width:${(s.loss[k] * 100).toFixed(2)}%;background:${REASON_COLOR[k]}" title="${REASON[k]} ${fx(s.loss[k], 3)}"></span>` : '')).join('');
+      return `<div class="lossrow"><span>${esc(name)}</span><div class="track" role="img" aria-label="${esc(name)}の失点 ${fx(total, 3)}">${segs}</div><span class="v">${fx(total, 3)}</span></div>`;
+    }).join('');
+    const lossTable = rows.filter(([, s]) => s.lossN > 0).map(([name, s]) => `<tr><td>${esc(name)}</td>${L.REASON_ORDER.map((k) => `<td>${fx(s.loss[k], 3)}</td>`).join('')}</tr>`).join('');
+    const anns = [...S.ann.values()].filter((a) => a && a.run_id === S.runId && a.condition === cond && hasAnn(a));
+    const tagCounts = new Map();
+    let fixable = 0; let accept = 0;
+    for (const a of anns) {
+      if (Array.isArray(a.tags)) a.tags.forEach((t) => tagCounts.set(t, (tagCounts.get(t) || 0) + 1));
+      if (a.verdict === 'fixable') fixable += 1;
+      if (a.verdict === 'accept') accept += 1;
+    }
+    const tagRows = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]).map(([t, n]) => `<tr><td>${esc(t)}</td><td>${nf(n)}</td></tr>`).join('');
+    const genMols = run.mols.filter((m) => m.res[cond] && m.res[cond].gen);
+    let genCard = '';
+    if (genMols.length) {
+      const n = genMols.length;
+      const steps = [[null, '1位で正解'], ['gen_rank', '書いたが1位でない'], ['gen_low', '書いたが25位の外'], ['gen_missing', '正解を書けなかった'], ['gen_formula', '組成式を外した']];
+      const stepRows = steps.map(([k, t]) => {
+        const c = genMols.filter((m) => (m.res[cond].reason || null) === k).length;
+        return `<tr><td>${t}</td><td>${nf(c)}</td><td>${fx((c / n) * 100, 1)}%</td></tr>`;
+      }).join('');
+      const repaired = genMols.reduce((a, m) => a + (Number(m.res[cond].gen.repaired_share) || 0), 0) / n;
+      const votes = genMols.map((m) => Number(m.res[cond].gen.top_votes) || 0).sort((a, b) => a - b);
+      const median = votes.length % 2 ? votes[(votes.length - 1) / 2] : (votes[votes.length / 2 - 1] + votes[votes.length / 2]) / 2;
+      genCard = `<section class="card">
+        <div class="card-head"><h2>生成でどこまで届いたか</h2><span class="card-note">${nf(n)}分子</span></div>
+        <div class="table-wrap"><table class="tbl"><thead><tr><th>結果</th><th>分子</th><th>割合</th></tr></thead><tbody>${stepRows}</tbody></table></div>
+        <p class="cap">残した候補のうち、構造を直して組成式を合わせたものは平均${fx(repaired * 100, 0)}%。1分子で最も多い票の中央値は${nf(median)}票（100本中）。</p>
+      </section>`;
+    }
+    $('#view-summary').innerHTML = `
+      <section class="card">
+        <div class="card-head"><h2>パネルごとの結果（${COND[cond][0]}、${esc(subsetName(run))}）</h2><span class="card-note">前回との差は、両方に記録がある分子で比べた</span></div>
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th>パネル</th><th>分子</th><th>MRR@25</th><th>前回</th><th>差</th><th>1位</th><th>2–5位</th><th>6–25位</th><th>25位の外</th><th>上がった</th><th>下がった</th></tr></thead>
+          <tbody>${table}</tbody></table></div>
+      </section>
+      ${genCard}
+      ${lossRows || !genCard ? `<section class="card">
+        <div class="card-head"><h2>外した理由の内訳</h2><span class="card-note">青は25位以内で負けた分、灰色は25位に入らなかった分</span></div>
+        ${lossRows ? `${lossRows}
+        <div class="axisrow"><span></span><div class="axis"><span style="left:0%">0</span><span style="left:25%">0.25</span><span style="left:50%">0.5</span><span style="left:75%">0.75</span><span style="left:100%">1</span></div><span></span></div>
+        <div class="legend">${L.REASON_ORDER.map((k) => `<span><i class="sw" style="background:${REASON_COLOR[k]}"></i>${REASON[k]}</span>`).join('')}</div>
+        <p class="cap">バーの長さは1 − MRR@25（取りこぼした点）。25位以内で負けた分は、正解より上に別の組成式があった分（組成式で負け）と、同じ組成式の別の構造があった分（異性体で負け）に分ける。</p>
+        <div class="table-wrap"><table class="tbl"><thead><tr><th>パネル</th>${L.REASON_ORDER.map((k) => `<th>${REASON[k]}</th>`).join('')}</tr></thead><tbody>${lossTable}</tbody></table></div>`
+        : '<p class="cap">この記録には失点の内訳がありません</p>'}
+      </section>` : ''}
+      <section class="card">
+        <div class="card-head"><h2>タグとメモ（${esc(S.runId)}、${COND[cond][0]}）</h2></div>
+        ${anns.length ? `<p class="cap" style="margin-top:0">メモのある分子 ${nf(anns.length)} ・ 直せそう ${nf(fixable)} ・ 仕方ない ${nf(accept)}</p>
+        ${tagRows ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>タグ</th><th>分子</th></tr></thead><tbody>${tagRows}</tbody></table></div>` : ''}`
+        : '<p class="cap" style="margin-top:0">まだタグもメモもありません。「分子」で外れた分子を開き、タグを押すとここに数が出ます。</p>'}
+      </section>`;
+  }
+
+  /* ---------- events ---------- */
+  function bind() {
+    $('#openBtn').addEventListener('click', () => $('#fileIn').click());
+    $('#openBtn2').addEventListener('click', () => $('#fileIn').click());
+    $('#fileIn').addEventListener('change', (e) => {
+      const files = [...(e.target.files || [])];
+      e.target.value = '';
+      if (files.length) openFiles(files);
+    });
+    $('#runSel').addEventListener('change', (e) => { if (e.target.value) { flushNote(); selectRun(e.target.value); } });
+    $('#condSeg').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-cond]');
+      if (!b) return;
+      flushNote();
+      S.cond = b.dataset.cond;
+      savePrefs();
+      renderAll();
+    });
+    $('#panelChips').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-panel]');
+      if (!b) return;
+      S.panel = b.dataset.panel;
+      savePrefs();
+      renderAll();
+    });
+    $('#runMeta').addEventListener('click', (e) => {
+      if (!e.target.closest('#forgetBtn')) return;
+      const id = S.runId;
+      if (forgetArmed === id) { forgetArmed = null; forgetRun(id); return; }
+      forgetArmed = id;
+      renderScope();
+      setTimeout(() => { if (forgetArmed === id) { forgetArmed = null; if (cur()) renderScope(); } }, 4000);
+    });
+    $('#strip').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-bucket]');
+      if (!b) return;
+      const v = b.dataset.bucket;
+      S.f.bucket = S.f.bucket === v ? 'all' : v;
+      savePrefs();
+      if (S.tab !== 'molecules') location.hash = '#molecules';
+      else { renderStrip(); renderMolecules(); }
+    });
+    const onFilter = () => {
+      S.f.bucket = $('#fBucket').value;
+      S.f.delta = $('#fDelta').value;
+      S.f.reason = $('#fReason').value;
+      S.f.tag = $('#fTag').value;
+      S.sort = $('#fSort').value;
+      savePrefs();
+      renderStrip();
+      renderList(true);
+      renderSheet();
+    };
+    ['#fBucket', '#fDelta', '#fReason', '#fTag', '#fSort'].forEach((sel) => $(sel).addEventListener('change', onFilter));
+    let qTimer = null;
+    $('#fQ').addEventListener('input', (e) => {
+      clearTimeout(qTimer);
+      qTimer = setTimeout(() => { S.f.q = e.target.value; renderList(true); renderSheet(); }, 160);
+    });
+    $('#queue').addEventListener('click', (e) => {
+      const row = e.target.closest('.row');
+      if (row) selectMol(row.dataset.id, false);
+    });
+    $('#queue').addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { move(1); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { move(-1); e.preventDefault(); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (S.tab !== 'molecules' || !cur() || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (e.key === 'j') { move(1); e.preventDefault(); }
+      else if (e.key === 'k') { move(-1); e.preventDefault(); }
+    });
+    $('#sheet').addEventListener('click', (e) => {
+      const copy = e.target.closest('[data-copy]');
+      if (copy) { copyText(copy.dataset.copy); return; }
+      const spec = e.target.closest('[data-spec]');
+      if (spec) {
+        S.spec = Number(spec.dataset.spec) || 0;
+        const m = currentMol();
+        if (m) { $('#specChips').innerHTML = specChips(m); renderSpectrum(m); }
+        return;
+      }
+      const cands = e.target.closest('[data-cands]');
+      if (cands && !cands.disabled) { S.cands = cands.dataset.cands; savePrefs(); renderSheet(); return; }
+      const m = currentMol();
+      if (!m || !canEdit()) return;
+      const tagBtn = e.target.closest('[data-tag]');
+      if (tagBtn) {
+        const a = annOf(m) || {};
+        const tags = new Set(Array.isArray(a.tags) ? a.tags : []);
+        const t = tagBtn.dataset.tag;
+        if (tags.has(t)) tags.delete(t); else tags.add(t);
+        writeAnn(m, { tags: [...tags] });
+        return;
+      }
+      const vBtn = e.target.closest('[data-verdict]');
+      if (vBtn) { writeAnn(m, { verdict: vBtn.dataset.verdict }); return; }
+      if (e.target.closest('#tagAddBtn')) addTag(m);
+    });
+    $('#sheet').addEventListener('keydown', (e) => {
+      if (e.target.id === 'tagNew' && e.key === 'Enter') { e.preventDefault(); const m = currentMol(); if (m) addTag(m); }
+    });
+    $('#sheet').addEventListener('input', (e) => {
+      if (e.target.id !== 'noteIn') return;
+      const m = currentMol();
+      if (!m) return;
+      S.noteDraft = { runId: S.runId, cond: S.cond, molId: m.id, text: e.target.value };
+      clearTimeout(S.noteTimer);
+      S.noteTimer = setTimeout(flushNote, 900);
+      setSave('');
+    });
+    $('#sheet').addEventListener('focusout', (e) => { if (e.target.id === 'noteIn') flushNote(); });
+    window.addEventListener('hashchange', () => { flushNote(); readHash(); renderAll(); });
+    let rTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(rTimer);
+      rTimer = setTimeout(() => { measureBar(); const m = currentMol(); if (m && S.tab === 'molecules') renderSpectrum(m); }, 150);
+    });
+    let depth = 0;
+    const hasFiles = (e) => !!(e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files'));
+    window.addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; depth += 1; $('#drop').hidden = false; e.preventDefault(); });
+    window.addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
+    window.addEventListener('dragleave', () => { depth = Math.max(0, depth - 1); if (!depth) $('#drop').hidden = true; });
+    window.addEventListener('drop', (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth = 0;
+      $('#drop').hidden = true;
+      openFiles([...e.dataTransfer.files]);
+    });
+    window.addEventListener('pagehide', flushNote);
+    // Another tab of this page saved tags or notes.
+    window.addEventListener('storage', (e) => { if (e.key === NOTES) { loadAnn(); renderDbState(); softRender(); } });
+    try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onThemeChange); } catch (e) { /* old browser */ }
+    try { new MutationObserver(onThemeChange).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) { /* no observer */ }
+  }
+  function addTag(m) {
+    const input = $('#tagNew');
+    const t = (input.value || '').trim().slice(0, 40);
+    if (!t) return;
+    const a = annOf(m) || {};
+    const tags = new Set(Array.isArray(a.tags) ? a.tags : []);
+    tags.add(t);
+    input.value = '';
+    writeAnn(m, { tags: [...tags] });
+  }
+  function copyText(text) {
+    try {
+      navigator.clipboard.writeText(text).then(() => toast('コピーしました'), () => toast('コピーできませんでした。文字を選んでコピーしてください'));
+    } catch (e) {
+      toast('コピーできませんでした。文字を選んでコピーしてください');
+    }
+  }
+  function readHash() {
+    const h = (location.hash || '').replace('#', '');
+    S.tab = TABS.includes(h) ? h : 'molecules';
+  }
+  function measureBar() {
+    const bar = $('#bar');
+    if (bar) document.documentElement.style.setProperty('--barH', `${bar.offsetHeight}px`);
+  }
+
+  async function boot() {
+    loadPrefs();
+    loadAnn();
+    readHash();
+    bind();
+    measureBar();
+    renderAll();
+    renderDbState();
+    await refreshCached();
+    const ids = knownRuns();
+    let want = S.runId && ids.includes(S.runId) ? S.runId : null;
+    if (!want && S.cached.length) want = [...S.cached].sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))[0].runId;
+    S.runId = null;
+    if (want) await selectRun(want);
+    else { S.booting = false; renderAll(); }
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

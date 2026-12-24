@@ -1,0 +1,19 @@
+{
+  "id": "<kaggle-username>/casmi26-exp063-ffn",
+  "title": "casmi26-exp063-ffn",
+  "code_file": "casmi26-exp063-ffn.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "false",
+  "dataset_sources": [
+    "<kaggle-username>/casmi-eval-v1"
+  ],
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ],
+  "kernel_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}

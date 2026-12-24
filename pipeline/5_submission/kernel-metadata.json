@@ -1,0 +1,28 @@
+{
+  "id": "<kaggle-username>/casmi26-exp069",
+  "title": "casmi26-exp069",
+  "code_file": "casmi26-exp069.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "false",
+  "dataset_sources": [
+    "<kaggle-username>/casmi-eval-v1",
+    "<kaggle-username>/casmi-db-v2-reduce",
+    "<kaggle-username>/casmi-mist-v1",
+    "<kaggle-username>/casmi-msgpt-v1",
+    "<kaggle-username>/casmi26-exp050-model",
+    "<kaggle-username>/casmi26-exp054-model",
+    "ahmedberatozer/casmi26-glacier"
+  ],
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ],
+  "kernel_sources": [
+    "<kaggle-username>/casmi26-exp063-ffn",
+    "<kaggle-username>/casmi26-exp063-mist"
+  ],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}
